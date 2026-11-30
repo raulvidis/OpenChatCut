@@ -61,7 +61,32 @@ These are short samples from one machine and a narrow video workload. Longer
 timelines, effects, titles, transitions, audio, different storage, memory
 pressure and other Apple Silicon models can change the best worker count.
 Windows and Linux were not benchmarked. This finding does not justify capping
-all Macs at four workers, and no platform's automatic default is changed here.
+all Macs at four workers.
+
+## Apple Silicon default (apple-silicon branch)
+
+This fork now targets Apple Silicon only, and the automatic worker count on
+darwin-arm64 is sized from performance cores rather than 80% of all logical
+cores: half the P cores (`sysctl hw.perflevel0.physicalcpu`), clamped to 2..8,
+then capped by the existing memory budget. That gives 6 on an M4 Max (was 13),
+4 on an 8P M1/M2 Pro, 2 on a 4P base chip. It is a provisional default between
+the measured 4 and 8; `OPENCHATCUT_RENDER_CONCURRENCY` still overrides it.
+whisper.cpp CPU threads likewise use the P-core count (2..8) instead of a fixed 8.
+
+FFmpeg-only encode on an Apple M5 (4P+6E, 24 GiB), bundled ffmpeg 6.0, 10 s
+synthetic 3840x2160@30 `testsrc2` source (ProRes or HEVC input, same results):
+
+| Encoder | Wall | CPU user time |
+| --- | ---: | ---: |
+| libx264 medium CRF 18 | 5.8-6.0 s | 47.1 s |
+| libx264 veryfast CRF 18 | 3.4 s | - |
+| h264_videotoolbox 40 Mbps | 4.4 s | 5.6 s |
+| hevc_videotoolbox 30 Mbps | 4.6-4.7 s | - |
+
+VideoToolbox was ~1.3x faster than the default libx264 preset and used ~8x less
+CPU, leaving the cores for Chromium frame capture. Synthetic content is easy for
+x264, so real footage should favor VideoToolbox more. `-hwaccel videotoolbox`
+decode made no measurable difference on this short clip.
 
 Remotion also recommends benchmarking concurrency because both excessive and
 insufficient concurrency can reduce performance:

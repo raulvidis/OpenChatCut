@@ -10,7 +10,7 @@ interface PublishConfig {
 
 interface BuilderConfig {
   publish?: PublishConfig[];
-  mac?: { target?: string[] };
+  mac?: { target?: Array<string | { target: string; arch: string[] }> };
   files?: string[];
 }
 
@@ -29,7 +29,11 @@ assert.deepEqual(arm64.publish, [{
   repo: 'OpenChatCut',
   channel: 'latest-arm64',
 }]);
-assert.deepEqual(arm64.mac?.target, ['dmg', 'zip'], 'macOS updates need a zip artifact in addition to the DMG');
+assert.deepEqual(
+  arm64.mac?.target,
+  [{ target: 'dmg', arch: ['arm64'] }, { target: 'zip', arch: ['arm64'] }],
+  'macOS updates need an arm64 zip artifact in addition to the DMG, and never x64/universal builds',
+);
 // Both main-process bundles have to ship: the entry imports ./app-main.mjs
 // dynamically, so a package with only the entry fails every launch.
 for (const bundle of ['desktop-dist/main.mjs', 'desktop-dist/app-main.mjs', 'desktop-dist/preload.cjs']) {
@@ -49,64 +53,24 @@ assert.ok(
   'foreign ONNX Runtime binaries must be excluded',
 );
 
-const x64 = await configFor('darwin-x64');
-assert.equal(x64.publish?.[0]?.channel, 'latest-x64');
-assert.equal(
-  x64.files?.includes('!node_modules/onnxruntime-node/bin/napi-v6/darwin/x64/**'),
-  false,
-  'x64 packages must retain the x64 ONNX Runtime binary',
-);
-
-const linux = await configFor('linux-x64');
-for (const worker of ['asr', 'semantic', 'clap', 'rhythm']) {
+// Apple Silicon is the only packaged target: foreign targets must be rejected outright.
+for (const foreign of ['darwin-x64', 'win32-x64', 'linux-x64', 'linux-arm64']) {
+  await assert.rejects(configFor(foreign), /only darwin-arm64/, `${foreign} packaging must be rejected`);
+}
+for (const foreign of ['darwin/x64', 'win32/arm64', 'win32/x64', 'linux/arm64', 'linux/x64']) {
   assert.ok(
-    linux.files?.includes(`desktop-dist/native-${worker}-worker.mjs`),
-    `Linux packages must ship the native ${worker} worker`,
+    arm64.files?.includes(`!node_modules/onnxruntime-node/bin/napi-v6/${foreign}/**`),
+    `foreign ONNX Runtime ${foreign} must be excluded`,
   );
 }
-assert.equal(
-  linux.files?.includes('!node_modules/onnxruntime-node/bin/napi-v6/linux/x64/**'),
-  false,
-  'Linux packages must retain the target ONNX Runtime binary',
-);
-assert.ok(
-  linux.files?.includes('!node_modules/onnxruntime-node/bin/napi-v6/win32/x64/**'),
-  'Linux packages must exclude foreign ONNX Runtime binaries',
-);
-assert.equal(
-  linux.files?.includes('!node_modules/sqlite-vec-linux-x64/**'),
-  false,
-  'Linux x64 packages must retain sqlite-vec-linux-x64',
-);
-for (const foreignPackage of [
-  'darwin-arm64',
-  'darwin-x64',
-  'windows-x64',
-  'linux-arm64',
-]) {
-  assert.ok(
-    linux.files?.includes(`!node_modules/sqlite-vec-${foreignPackage}/**`),
-    `Linux x64 packages must exclude sqlite-vec-${foreignPackage}`,
-  );
+for (const foreign of ['darwin-x64', 'windows-x64', 'linux-arm64', 'linux-x64']) {
+  assert.ok(arm64.files?.includes(`!node_modules/sqlite-vec-${foreign}/**`), `sqlite-vec-${foreign} must be excluded`);
 }
-
-const linuxArm64 = await configFor('linux-arm64');
-assert.equal(
-  linuxArm64.files?.includes('!node_modules/onnxruntime-node/bin/napi-v6/linux/arm64/**'),
-  false,
-  'Linux arm64 packages must retain the arm64 ONNX Runtime binary',
-);
-
-const windows = await configFor('win32-x64');
-assert.equal(
-  windows.files?.includes('!node_modules/sqlite-vec-windows-x64/**'),
-  false,
-  'Windows packages must map win32-x64 to sqlite-vec-windows-x64',
-);
-assert.ok(
-  windows.files?.includes('!node_modules/sqlite-vec-linux-x64/**'),
-  'Windows packages must exclude foreign sqlite-vec extensions',
-);
+assert.equal(arm64.files?.includes('!node_modules/sqlite-vec-darwin-arm64/**'), false);
+assert.equal(arm64.files?.includes('!node_modules/@remotion/compositor-darwin-arm64/**'), false);
+assert.ok(arm64.files?.includes('!node_modules/@remotion/compositor-darwin-x64/**'));
+assert.equal((arm64 as { win?: unknown }).win, undefined, 'no Windows packaging config');
+assert.equal((arm64 as { linux?: unknown }).linux, undefined, 'no Linux packaging config');
 
 const packageJson = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8')) as {
   scripts: Record<string, string>;
@@ -123,62 +87,28 @@ assert.match(
   'desktop build must bundle the native rhythm utility process',
 );
 assert.match(packageJson.scripts['desktop:dist'], /--mac --arm64/, 'arm64 packaging must build every configured mac target');
-assert.match(packageJson.scripts['desktop:dist:mac-x64'], /--mac --x64/, 'x64 packaging must build every configured mac target');
 assert.doesNotMatch(packageJson.scripts['desktop:dist'], /--mac dmg/, 'mac packaging must not suppress update zip metadata');
-const windowsDistScript = packageJson.scripts['desktop:dist:win'];
-assert.match(
-  windowsDistScript,
-  /spawnSync\(process\.execPath,\['node_modules\/electron-builder\/cli\.js'/,
-  'Windows packaging must launch electron-builder through a cross-platform Node wrapper',
-);
-assert.match(
-  windowsDistScript,
-  /env:\{\.\.\.process\.env,CC_EB_TARGET:'win32-x64'\}/,
-  'Windows packaging must explicitly select win32-x64 filters on every host',
-);
-assert.doesNotMatch(
-  windowsDistScript,
-  /&& electron-builder /,
-  'Windows packaging must not invoke electron-builder with host-derived filters',
-);
-assert.match(
-  windowsDistScript,
-  /'--config','config\/electron-builder\.config\.mjs'/,
-  'Windows packaging must pass the categorized electron-builder config path',
-);
+for (const removed of ['desktop:dist:mac-x64', 'desktop:dist:win', 'desktop:dist:linux']) {
+  assert.equal(packageJson.scripts[removed], undefined, `${removed} must not exist: Apple Silicon is the only target`);
+}
 assert.match(
   packageJson.scripts['desktop:dist'],
   /--config config\/electron-builder\.config\.mjs/,
   'macOS packaging must pass the categorized electron-builder config path',
 );
-assert.match(
-  packageJson.scripts['desktop:dist:linux'],
-  /--config config\/electron-builder\.config\.mjs/,
-  'Linux packaging must pass the categorized electron-builder config path',
-);
 
 const workflow = await readFile(new URL('../.github/workflows/desktop.yml', import.meta.url), 'utf8');
-for (const metadata of ['latest-arm64-mac.yml', 'latest-x64-mac.yml', 'latest-x64.yml', 'latest-x64-linux.yml']) {
-  assert.ok(workflow.includes(`release/${metadata}`), `desktop jobs must upload ${metadata}`);
-}
+assert.ok(workflow.includes('release/latest-arm64-mac.yml'), 'desktop jobs must upload latest-arm64-mac.yml');
+assert.doesNotMatch(workflow, /desktop:dist:(?:mac-x64|win|linux)|windows-latest|macos-15-intel/, 'only Apple Silicon is packaged');
 assert.doesNotMatch(workflow, /release\/\*\.yml/, 'debug YAML must not leak into release artifacts');
 assert.match(workflow, /EXPECTED_VERSION="\$\{GITHUB_REF_NAME#v\}"/, 'release gate must derive its package version');
 assert.match(workflow, /release\/\*\.blockmap/, 'desktop jobs must upload differential download metadata');
-assert.match(workflow, /-name '\*\.zip'.* = 2/, 'release aggregation must retain both macOS update archives');
-for (const blockmap of [
-  'arm64.zip.blockmap',
-  'x64.zip.blockmap',
-  'x64.exe.blockmap',
-]) {
-  assert.ok(
-    workflow.includes(`release-files/OpenChatCut-\${EXPECTED_VERSION}-${blockmap}`),
-    `release gate must require ${blockmap}`,
-  );
-}
+assert.match(workflow, /-name '\*\.zip'.* = 1/, 'release aggregation must retain the macOS update archive');
+assert.ok(
+  workflow.includes('release-files/OpenChatCut-${EXPECTED_VERSION}-arm64.zip.blockmap'),
+  'release gate must require arm64.zip.blockmap',
+);
 assert.match(workflow, /test -f release-files\/latest-arm64-mac\.yml/);
-assert.match(workflow, /test -f release-files\/latest-x64-mac\.yml/);
-assert.match(workflow, /test -f release-files\/latest-x64\.yml/);
-assert.match(workflow, /test -f release-files\/latest-x64-linux\.yml/);
 assert.match(workflow, /release-files\/\*/, 'GitHub Release must publish installers and update metadata together');
 
 assert.doesNotMatch(
@@ -188,18 +118,13 @@ assert.doesNotMatch(
 );
 assert.equal(
   workflow.match(/CC_SMOKE: '1'/g)?.length,
-  3,
+  1,
   'every shipped desktop artifact must run the application smoke contract',
 );
 assert.equal(
   workflow.match(/CC_SMOKE_RENDER: '1'/g)?.length,
-  3,
+  1,
   'every shipped desktop artifact must run the render smoke contract',
-);
-assert.match(
-  workflow,
-  /Smoke test Windows installer[\s\S]*?CC_SMOKE_MCP_RECOVERY: '1'[\s\S]*?Start-Process -FilePath \$installedExe/,
-  'the installed Windows application must exercise MCP checkpoint recovery',
 );
 assert.match(workflow, /hdiutil attach[\s\S]*?"\$\{dmgs\[0\]\}"/, 'macOS smoke must mount the generated DMG');
 assert.match(
@@ -223,58 +148,8 @@ assert.match(
   /render_runtime="OpenChatCut\.app\/Contents\/Resources\/chrome-headless-shell\//,
   'macOS update ZIP must contain the packaged render runtime',
 );
-assert.match(
-  workflow,
-  /Get-ChildItem -LiteralPath release -Filter '\*\.exe' -File/,
-  'Windows smoke must select the generated NSIS installer',
-);
-assert.match(
-  workflow,
-  /ArgumentList @\('\/S', "\/D=\$installDir"\)/,
-  'Windows smoke must silently install NSIS into an isolated path',
-);
-// Not `-Wait`, and never without redirection: the v0.2.12 Windows smoke hung
-// for 105 minutes with no output because Start-Process discards stdout/stderr
-// and an unbounded -Wait has no ceiling below the 6h runner limit.
-assert.match(
-  workflow,
-  /Start-Process -FilePath \$installedExe -PassThru `\s+-RedirectStandardOutput \$smokeOut -RedirectStandardError \$smokeErr/,
-  'Windows smoke must launch the installed executable with captured output',
-);
-assert.match(
-  workflow,
-  /\$smoke\.WaitForExit\(\d+\)/,
-  'Windows smoke must bound its wait for the app instead of waiting forever',
-);
-assert.match(
-  workflow,
-  /taskkill \/T \/F \/PID \$smoke\.Id/,
-  'a timed-out smoke must kill the whole app process tree',
-);
-assert.match(
-  workflow,
-  /Get-Content -LiteralPath \$smokeOut/,
-  'the smoke log must be printed so a hang identifies its last milestone',
-);
-assert.match(
-  workflow,
-  /Select-String -LiteralPath \$smokeOut -Pattern 'SMOKE-OK' -Quiet/,
-  'the pass signal is the printed SMOKE-OK, not the exit code — Windows can deadlock in teardown after the smoke succeeds',
-);
-assert.match(
-  workflow,
-  /Get-ChildItem -LiteralPath \$installDir -Filter 'Uninstall\*\.exe' -File/,
-  'Windows smoke must run the generated uninstaller',
-);
-assert.match(
-  workflow,
-  /xvfb-run --auto-servernum "\$\{appimages\[0\]\}" --appimage-extract-and-run/,
-  'Linux smoke must execute the generated AppImage without relying on FUSE',
-);
 for (const smokeName of [
   'Smoke test macOS distribution',
-  'Smoke test Windows installer',
-  'Smoke test Linux AppImage',
 ]) {
   const smokeIndex = workflow.indexOf(`- name: ${smokeName}`);
   const artifactIndex = workflow.indexOf('- uses: actions/upload-artifact@v7');

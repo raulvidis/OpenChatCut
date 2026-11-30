@@ -284,7 +284,11 @@ async function buildFromSource(srcDir, buildDir) {
     await rm(srcDir, { recursive: true, force: true });
     await run('git', ['clone', '--depth', '1', '--branch', VERSION, 'https://github.com/ggml-org/whisper.cpp.git', srcDir]);
   }
-  const metalFlag = process.platform === 'darwin' ? ['-DGGML_METAL=ON', '-DGGML_METAL_EMBED_LIBRARY=ON'] : [];
+  // Apple Silicon: Metal GPU with the shader library embedded, and an explicit arm64
+  // slice so a Rosetta (x64) Node or cmake cannot silently produce an Intel binary.
+  const metalFlag = process.platform === 'darwin'
+    ? ['-DGGML_METAL=ON', '-DGGML_METAL_EMBED_LIBRARY=ON', '-DCMAKE_OSX_ARCHITECTURES=arm64']
+    : [];
   try {
     await run('cmake', ['--version']);
   } catch {

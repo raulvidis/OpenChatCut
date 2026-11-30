@@ -1,5 +1,5 @@
-// Desktop packaging configuration, introduced in M2 and expanded to three targets in M4. Output: release/.
-// Run npm run desktop:dist(:mac-x64 / :win). The pipeline is Vite build → esbuild main process
+// Desktop packaging configuration (macOS Apple Silicon / darwin-arm64 only). Output: release/.
+// Run npm run desktop:dist (or desktop:dist:local for an unpacked .app). The pipeline is Vite build → esbuild main process
 // → prebuild Remotion bundle → prepare target binaries → electron-builder.
 // Notes:
 // - files includes only the main-process bundle; electron-builder collects production node_modules automatically.
@@ -14,55 +14,34 @@
 // - dist and the prebuilt Remotion bundle use extraResources. prepare-target populates the
 //   chrome-headless-shell staging directory, main.ts locates it through process.resourcesPath,
 //   and the bundle is copied into writable userData on first launch.
-// - Without signing credentials, macOS builds use ad-hoc signing and Windows builds trigger SmartScreen.
+// - Without signing credentials, macOS builds use ad-hoc signing.
 //   Add certificates and notarization for official distribution.
 // - macOS uses a pre-generated standard icns to avoid corrupt 48 px layers during conversion.
-//   Windows continues deriving its ico from the web PNG.
 
-// Package names follow @remotion/renderer optionalDependencies: win32 uses -msvc and Linux includes a libc suffix.
-const COMPOSITORS = [
-  'darwin-arm64', 'darwin-x64', 'win32-x64-msvc',
+// This fork targets Apple Silicon Macs only: every package is darwin-arm64. A foreign
+// CC_EB_TARGET is rejected rather than silently producing a mislabelled artifact.
+const TARGET = 'darwin-arm64';
+const target = process.env.CC_EB_TARGET ?? `${process.platform}-${process.arch}`;
+if (target !== TARGET) {
+  throw new Error(`OpenChatCut packages only ${TARGET}; got CC_EB_TARGET/host ${target}`);
+}
+// Package names follow @remotion/renderer optionalDependencies. Exclude every foreign compositor
+// (each is about 180 MB) in case a cross-platform install pulled one in.
+const FOREIGN_COMPOSITORS = [
+  'darwin-x64', 'win32-x64-msvc',
   'linux-arm64-gnu', 'linux-arm64-musl', 'linux-x64-gnu', 'linux-x64-musl',
 ];
-const ONNX_RUNTIME_TARGETS = [
-  'darwin/arm64', 'darwin/x64', 'win32/arm64', 'win32/x64', 'linux/arm64', 'linux/x64',
+// onnxruntime-node publishes every platform in one package; ship only darwin/arm64.
+const FOREIGN_ONNX_RUNTIMES = ['darwin/x64', 'win32/arm64', 'win32/x64', 'linux/arm64', 'linux/x64'];
+// sqlite-vec publishes one extension package per platform.
+const FOREIGN_SQLITE_VEC = ['darwin-x64', 'windows-x64', 'linux-arm64', 'linux-x64'];
+const nativeInferenceWorkers = [
+  'desktop-dist/native-asr-worker.mjs',
+  'desktop-dist/native-semantic-worker.mjs',
+  'desktop-dist/native-clap-worker.mjs',
+  'desktop-dist/native-rhythm-worker.mjs',
 ];
-const TARGET_COMPOSITOR = { 'darwin-arm64': 'darwin-arm64', 'darwin-x64': 'darwin-x64', 'win32-x64': 'win32-x64-msvc', 'linux-x64': 'linux-x64-gnu' };
-const target = process.env.CC_EB_TARGET ?? `${process.platform}-${process.arch}`;
-const keep = TARGET_COMPOSITOR[target] ?? target;
-const nativeInferenceSupported = target.startsWith('darwin-')
-  || target.startsWith('win32-') || target.startsWith('linux-');
-const keepOnnxRuntime = nativeInferenceSupported ? target.replace('-', '/').replace('-msvc', '') : null;
-const nativeInferenceWorkers = nativeInferenceSupported
-  ? [
-      'desktop-dist/native-asr-worker.mjs',
-      'desktop-dist/native-semantic-worker.mjs',
-      'desktop-dist/native-clap-worker.mjs',
-      'desktop-dist/native-rhythm-worker.mjs',
-    ]
-  : [];
-const onnxRuntimeFilters = keepOnnxRuntime
-  ? ONNX_RUNTIME_TARGETS
-      .filter((runtimeTarget) => runtimeTarget !== keepOnnxRuntime)
-      .map((runtimeTarget) => `!node_modules/onnxruntime-node/bin/napi-v6/${runtimeTarget}/**`)
-  : ['!node_modules/onnxruntime-node/**'];
-// sqlite-vec publishes separate extension packages whose suffixes do not all
-// match Node's process.platform names. Keep only the package for this artifact.
-const SQLITE_VEC_PACKAGES = [
-  'darwin-arm64', 'darwin-x64', 'windows-x64', 'linux-arm64', 'linux-x64',
-];
-const TARGET_SQLITE_VEC_PACKAGE = {
-  'darwin-arm64': 'darwin-arm64',
-  'darwin-x64': 'darwin-x64',
-  'win32-x64': 'windows-x64',
-  'linux-arm64': 'linux-arm64',
-  'linux-x64': 'linux-x64',
-};
-const keepSqliteVec = TARGET_SQLITE_VEC_PACKAGE[target];
-const sqliteVecFilters = SQLITE_VEC_PACKAGES
-  .filter((packageSuffix) => packageSuffix !== keepSqliteVec)
-  .map((packageSuffix) => `!node_modules/sqlite-vec-${packageSuffix}/**`);
-const updateChannel = target.includes('arm64') ? 'latest-arm64' : 'latest-x64';
+const updateChannel = 'latest-arm64';
 const hasMacSigningCertificate = Boolean(process.env.CSC_LINK || process.env.CSC_NAME);
 
 export default {
@@ -70,7 +49,7 @@ export default {
   productName: 'OpenChatCut',
   artifactName: '${productName}-${version}-${arch}.${ext}',
   directories: { output: 'release' },
-  // 7z LZMA maximum compression for the distributable installers (dmg/zip/nsis/AppImage).
+  // 7z LZMA maximum compression for the distributable installers (dmg/zip).
   // Trade-off: noticeably slower packaging time in exchange for a smaller final download.
   // The app.asar content itself is handled by the `compression` setting; native binaries
   // (onnxruntime-node, ffmpeg-static, @remotion/compositor, sqlite-vec) stay unpacked per asarUnpack.
@@ -91,11 +70,11 @@ export default {
     ...nativeInferenceWorkers,
     'package.json',
     // Keep only the target compositor; renderer selects its package from process.platform at runtime.
-    ...COMPOSITORS.filter((c) => c !== keep).map((c) => `!node_modules/@remotion/compositor-${c}/**`),
+    ...FOREIGN_COMPOSITORS.map((c) => `!node_modules/@remotion/compositor-${c}/**`),
     // onnxruntime-node publishes every platform in one package; ship only this artifact's binary.
-    ...onnxRuntimeFilters,
+    ...FOREIGN_ONNX_RUNTIMES.map((t) => `!node_modules/onnxruntime-node/bin/napi-v6/${t}/**`),
     // sqlite-vec (semantic vectors): ship only the target platform's vec0 extension.
-    ...sqliteVecFilters,
+    ...FOREIGN_SQLITE_VEC.map((t) => `!node_modules/sqlite-vec-${t}/**`),
   ],
   asar: true,
   // Real files next to the archive (app.asar.unpacked): executables and shared libraries
@@ -120,7 +99,8 @@ export default {
   ],
   npmRebuild: false,
   mac: {
-    target: ['dmg', 'zip'],
+    // Apple Silicon only: never emit x64 or universal builds.
+    target: [{ target: 'dmg', arch: ['arm64'] }, { target: 'zip', arch: ['arm64'] }],
     category: 'public.app-category.video',
     icon: 'assets/branding/openchatcut-icon.icns',
     entitlements: 'desktop/entitlements.mac.plist',
@@ -132,22 +112,5 @@ export default {
     // Sign the bundle ad hoc without a Developer ID so Finder still treats it as executable.
     // When CI injects CSC_LINK / CSC_NAME, electron-builder selects the official certificate automatically.
     ...(hasMacSigningCertificate ? {} : { identity: '-' }),
-  },
-  win: {
-    target: ['nsis'],
-    icon: 'public/openchatcut-icon.png',
-  },
-  nsis: {
-    oneClick: false,
-    allowToChangeInstallationDirectory: true,
-  },
-  linux: {
-    target: ['AppImage'],
-    icon: 'public/openchatcut-icon.png',
-    category: 'AudioVideo',
-    // Keep the executable name stable for release/linux-unpacked/openchatcut and CI smoke tests.
-    executableName: 'openchatcut',
-    // Pair with package.json desktopName so desktop environments associate the window with its .desktop entry.
-    syncDesktopName: true,
   },
 };

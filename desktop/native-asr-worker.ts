@@ -22,6 +22,7 @@ import {
 } from '../shared/desktop-inference.ts';
 import { ASR_INFERENCE_CONTRACT } from '../shared/asr-inference-contract.ts';
 import { resolveGgmlPath } from '../shared/asr-ggml-cache.ts';
+import { whisperThreadCount } from '../shared/cpu-topology.mjs';
 import { NativeAsrWorkerLifecycle } from './native-asr-worker-lifecycle.ts';
 import { extractPcm } from './native-asr-pcm.ts';
 import {
@@ -98,7 +99,7 @@ function runWhisperCli(
     const args = [
       '-m', ggmlPath,
       '-f', wavPath,
-      '-t', '8',
+      '-t', String(whisperThreadCount()),
       '-l', language,
       '-ml', '20',
       '-sow',
@@ -186,7 +187,7 @@ async function ensureWhisperServer(ggmlPath: string): Promise<{ child: ChildProc
     '-m', ggmlPath,
     '--host', '127.0.0.1',
     '--port', String(serverPort),
-    '-t', '8',
+    '-t', String(whisperThreadCount()),
   ], { stdio: ['ignore', 'ignore', 'pipe'], windowsHide: true });
   child.stderr?.resume();
   const deadline = Date.now() + SERVER_READY_TIMEOUT_MS;

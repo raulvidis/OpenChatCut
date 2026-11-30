@@ -14,16 +14,23 @@ import {
 } from './performance.mjs';
 
 const abundantMemory = 64 * 1024 ** 3;
-assert.equal(resolveRenderConcurrency({ cores: 10, memoryBytes: abundantMemory }), 8);
-assert.equal(resolveRenderConcurrency({ cores: 4, memoryBytes: abundantMemory }), 3);
-assert.equal(resolveRenderConcurrency({ cores: 2, memoryBytes: abundantMemory }), 1);
-assert.equal(resolveRenderConcurrency({ cores: 32, memoryBytes: abundantMemory }), 24);
-assert.equal(resolveRenderConcurrency({ cores: 32, memoryBytes: 16 * 1024 ** 3 }), 6);
-assert.equal(resolveRenderConcurrency({ cores: 10, override: '100%' }), 10);
-assert.equal(resolveRenderConcurrency({ cores: 10, override: '70%' }), 7);
-assert.equal(resolveRenderConcurrency({ cores: 10, override: '6' }), 6);
-assert.equal(resolveRenderConcurrency({ cores: 10, override: '99' }), 10);
-assert.equal(resolveRenderConcurrency({ cores: 10, memoryBytes: abundantMemory, override: 'invalid' }), 8);
+assert.equal(resolveRenderConcurrency({ performanceCores: null, cores: 10, memoryBytes: abundantMemory }), 8);
+assert.equal(resolveRenderConcurrency({ performanceCores: null, cores: 4, memoryBytes: abundantMemory }), 3);
+assert.equal(resolveRenderConcurrency({ performanceCores: null, cores: 2, memoryBytes: abundantMemory }), 1);
+assert.equal(resolveRenderConcurrency({ performanceCores: null, cores: 32, memoryBytes: abundantMemory }), 24);
+assert.equal(resolveRenderConcurrency({ performanceCores: null, cores: 32, memoryBytes: 16 * 1024 ** 3 }), 6);
+assert.equal(resolveRenderConcurrency({ performanceCores: null, cores: 10, override: '100%' }), 10);
+assert.equal(resolveRenderConcurrency({ performanceCores: null, cores: 10, override: '70%' }), 7);
+assert.equal(resolveRenderConcurrency({ performanceCores: null, cores: 10, override: '6' }), 6);
+assert.equal(resolveRenderConcurrency({ performanceCores: null, cores: 10, override: '99' }), 10);
+assert.equal(resolveRenderConcurrency({ performanceCores: null, cores: 10, memoryBytes: abundantMemory, override: 'invalid' }), 8);
+
+// Apple Silicon sizes from performance cores (half, clamped to 2..8), not 80% of P+E.
+assert.equal(resolveRenderConcurrency({ cores: 16, performanceCores: 12, memoryBytes: abundantMemory }), 6);
+assert.equal(resolveRenderConcurrency({ cores: 10, performanceCores: 4, memoryBytes: abundantMemory }), 2);
+assert.equal(resolveRenderConcurrency({ cores: 32, performanceCores: 24, memoryBytes: abundantMemory }), 8);
+assert.equal(resolveRenderConcurrency({ cores: 16, performanceCores: 12, memoryBytes: 8 * 1024 ** 3 }), 3);
+assert.equal(resolveRenderConcurrency({ cores: 16, performanceCores: 12, override: '4' }), 4);
 
 assert.equal(resolveOffthreadVideoThreads({ cores: 2 }), 1);
 assert.equal(resolveOffthreadVideoThreads({ cores: 4 }), 2);

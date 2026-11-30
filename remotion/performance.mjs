@@ -1,4 +1,5 @@
 import { availableParallelism, totalmem } from 'node:os';
+import { appleSiliconPerformanceCores } from '../shared/cpu-topology.mjs';
 
 const MAX_RENDER_CONCURRENCY = 24;
 const GIB = 1024 ** 3;
@@ -29,12 +30,18 @@ export function resolveRenderConcurrency({
   cores = availableParallelism(),
   memoryBytes = totalmem(),
   override = process.env.OPENCHATCUT_RENDER_CONCURRENCY,
+  performanceCores = appleSiliconPerformanceCores(),
 } = {}) {
   const count = cpuCount(cores);
   const configured = configuredConcurrency(override, count);
   if (configured !== null) return configured;
   if (count <= 2) return 1;
-  const cpuTarget = Math.round(count * 0.8);
+  // Apple Silicon: 80% of all cores oversubscribes the P cores, the media
+  // engines and unified-memory bandwidth. On an M4 Max (12P+4E) 13 tabs were
+  // 26-28% slower than 4 (MACOS-RENDER-TUNING.md). Use half the P cores, 2..8.
+  const cpuTarget = Number.isSafeInteger(performanceCores) && performanceCores > 0
+    ? Math.max(2, Math.min(8, Math.ceil(performanceCores / 2)))
+    : Math.round(count * 0.8);
   // Reserve half of physical RAM for Electron, the OS and other applications;
   // budget the remainder at ~1.25 GiB per headless render tab.
   const memoryTarget = Math.max(1, Math.floor((memoryBytes / GIB * 0.5) / 1.25));
