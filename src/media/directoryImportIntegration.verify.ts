@@ -7,7 +7,11 @@ const [controller, library, panel, converter, fileImport, dictionary] = await Pr
   readFile(new URL('./MediaPoolPanel.tsx', import.meta.url), 'utf8'),
   readFile(new URL('./directoryImportAsset.ts', import.meta.url), 'utf8'),
   readFile(new URL('./useMediaPoolFileImport.ts', import.meta.url), 'utf8'),
-  readFile(new URL('../i18n/dict/en/media.ts', import.meta.url), 'utf8'),
+  Promise.all([
+    readFile(new URL('./DirectoryImportActions.tsx', import.meta.url), 'utf8'),
+    readFile(new URL('./useDirectoryImport.ts', import.meta.url), 'utf8'),
+    readFile(new URL('./directoryImportAsset.ts', import.meta.url), 'utf8'),
+  ]).then((sources) => sources.join('\n')),
 ]);
 
 assert.match(
@@ -47,5 +51,5 @@ for (const key of [
   'Watch folder import failed: {error}',
   'A watched video was published before compatibility processing completed.',
 ]) {
-  assert.ok(dictionary.includes(`'${key}'`), `English media dictionary must contain: ${key}`);
+  assert.ok(dictionary.includes(`'${key}'`), `media import UI must contain: ${key}`);
 }

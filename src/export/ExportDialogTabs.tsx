@@ -1,8 +1,6 @@
 import type { ProjectDoc, TimelineState } from '../editor/types';
 import { trackAlias } from '../editor/types';
-import { Icon } from '../components/icons';
 import { useT } from '../i18n/locale';
-import { jianyingDraftPayload } from './jianyingDraftRequest';
 import {
   MAX_VIDEO_BITRATE_MBPS,
   MIN_VIDEO_BITRATE_MBPS,
@@ -17,18 +15,6 @@ import {
 } from './useExportDialogModel';
 import type { ExportQaUiState, ExportTab } from './useExportWorkflow';
 import { fcpxmlBackgroundFillCount } from './fcpxml';
-import {
-  jianyingDraftTarget,
-  jianyingStoreHint,
-  loadJianYingDraftPreference,
-  saveJianYingDraftPreference,
-  type JianYingDraftStore,
-} from './jianyingDraftPreference';
-import { useState } from 'react';
-
-/** The local server this page exports through runs on the same machine, so the
- * browser's OS is the one whose draft store the export writes to. */
-const windowsHost = typeof navigator !== 'undefined' && /Windows/i.test(navigator.userAgent);
 
 const resolutionLabel = (value: string): string => value === '4k' ? '4K' : value;
 const clampBitrate = (value: number): number => Math.max(
@@ -217,116 +203,6 @@ function XmlTab({ state, nleFormat, includeMg, mgCount, setNleFormat, setInclude
   );
 }
 
-interface JianyingExportOutcome {
-  draftName: string;
-  draftPath: string;
-  addedVideos: number;
-  addedAudios: number;
-  captions: number;
-  warnings: string[];
-}
-
-function JianyingTab({ project, base }: { project: ProjectDoc; base: string }) {
-  const t = useT();
-  const initial = loadJianYingDraftPreference();
-  const [draftName, setDraftName] = useState(initial.draftName || base);
-  const [store, setStore] = useState<JianYingDraftStore>(initial.store);
-  const [customDir, setCustomDir] = useState(initial.customDir);
-  const [busy, setBusy] = useState(false);
-  const [outcome, setOutcome] = useState<JianyingExportOutcome | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const updateStore = (next: JianYingDraftStore) => {
-    setStore(next);
-    saveJianYingDraftPreference({ store: next, customDir, draftName: draftName === base ? '' : draftName });
-  };
-  const run = async () => {
-    if (busy) return;
-    setBusy(true);
-    setError(null);
-    setOutcome(null);
-    try {
-      const body = { draftName: draftName.trim(), ...jianyingDraftPayload(project), ...jianyingDraftTarget(store, customDir) };
-      const response = await fetch('/api/external-agent/jianying-export', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(body),
-      });
-      const data = (await response.json().catch(() => null)) as (JianyingExportOutcome & { ok?: boolean; error?: string }) | null;
-      if (!response.ok || !data?.ok) {
-        setError(data?.error ?? t('Failed to create the JianYing draft'));
-        return;
-      }
-      saveJianYingDraftPreference({ store, customDir, draftName: draftName.trim() });
-      setOutcome(data);
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : String(reason));
-    } finally {
-      setBusy(false);
-    }
-  };
-  return (
-    <>
-      <InfoCard icon="video" title={t('Create a JianYing draft')}
-        text={t('Writes the timeline video, audio and captions into a local draft; open it in JianYing or CapCut to continue editing.')} />
-      <Row label={t('Draft name')}>
-        <input className="cc-export-select" value={draftName}
-          onChange={(event) => setDraftName(event.target.value)} disabled={busy} />
-      </Row>
-      <Row label={t('Target draft store')}>
-        <Segmented
-          options={[
-            { value: 'capcut', label: 'CapCut store' },
-            { value: 'jianying', label: 'JianYing store' },
-            { value: 'custom', label: t('Custom path') },
-          ] as const}
-          value={store}
-          onChange={updateStore}
-        />
-      </Row>
-      {store === 'jianying' && <p className="cc-export-footnote">{jianyingStoreHint(windowsHost)}</p>}
-      {store === 'custom' && (
-        <Row label={t('Draft store path')}>
-          <input className="cc-export-select" placeholder="~/Movies/.../com.lveditor.draft"
-            value={customDir}
-            onChange={(event) => {
-              setCustomDir(event.target.value);
-              saveJianYingDraftPreference({ store, customDir: event.target.value, draftName: draftName === base ? '' : draftName });
-            }}
-            disabled={busy} />
-        </Row>
-      )}
-      <p className="cc-export-footnote">
-        {t('Draft files are encrypted since JianYing 6.0 and this tool writes plaintext drafts, so use JianYing 5.9.0 or earlier; the international CapCut is unaffected.')}
-      </p>
-      {error && <p className="cc-export-error" role="alert">{error}</p>}
-      {outcome && (
-        <div className="cc-export-info">
-          <span><Icon name="check" size={19} /></span>
-          <div>
-            <strong>{t('Draft created')} · {outcome.draftName}</strong>
-            <p>
-              {t('{videos} videos · {audios} audio tracks · {captions} captions', {
-                videos: outcome.addedVideos,
-                audios: outcome.addedAudios,
-                captions: outcome.captions,
-              })}
-              <br />
-              {outcome.draftPath}
-              {outcome.warnings.length > 0 && (
-                <><br />{outcome.warnings.join('；')}</>
-              )}
-            </p>
-          </div>
-        </div>
-      )}
-      <button type="button" className="cc-export-cta" onClick={() => void run()} disabled={busy}>
-        {!busy && <Icon name="download" size={17} />}
-        {busy ? t('Creating draft…') : t('Export to JianYing')}
-      </button>
-    </>
-  );
-}
-
 export interface ExportTabContentProps extends VideoTabProps, XmlTabProps {
   tab: ExportTab;
   state: TimelineState;
@@ -341,6 +217,5 @@ export function ExportTabContent(props: ExportTabContentProps) {
   if (props.tab === 'audio') return <AudioTab />;
   if (props.tab === 'mg') return <MotionGraphicsTab count={props.mgCount} />;
   if (props.tab === 'subtitles') return <SubtitlesTab state={props.state} subtitles={props.subtitles} />;
-  if (props.tab === 'jianying') return <JianyingTab project={props.project} base={props.base} />;
   return <XmlTab {...props} />;
 }

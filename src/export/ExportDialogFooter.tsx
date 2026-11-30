@@ -89,13 +89,11 @@ export function ExportFooter({ tab, outputName, videoSummary, disabled, workflow
       {cancellable && (
         <button type="button" className="cc-export-cancel" onClick={cancelExport}>{t('Cancel')}</button>
       )}
-      {tab !== 'jianying' && (
-        <button type="button" className="cc-export-cta" onClick={() => void run()} disabled={disabled}>
-          {!busy && <Icon name={progress?.phase === 'completed' ? 'check' : 'download'} size={17} />}
-          {busy ? `${progress?.percent ?? 0}%` : progress?.phase === 'completed' ? t('Done')
-            : progress?.phase === 'failed' ? t('Retry') : t(EXPORT_ACTION_LABELS[tab])}
-        </button>
-      )}
+      <button type="button" className="cc-export-cta" onClick={() => void run()} disabled={disabled}>
+        {!busy && <Icon name={progress?.phase === 'completed' ? 'check' : 'download'} size={17} />}
+        {busy ? `${progress?.percent ?? 0}%` : progress?.phase === 'completed' ? t('Done')
+          : progress?.phase === 'failed' ? t('Retry') : t(EXPORT_ACTION_LABELS[tab])}
+      </button>
     </footer>
   );
 }

@@ -517,7 +517,7 @@ B-roll depends on having suitable footage and adds production effort — treat i
 
 ### Sources
 
-Footage can come from three places: clips already in the project library, stock via `search_stock_media` then `push_asset` with the returned import args, or AI generation via the `video-gen` skill (Seedance / Kling / Hailuo when configured). Pick based on the user's need; if unclear, align with the user upfront.
+Footage comes from clips already in the project library, or from public URLs the user provides (import them with `download_media` / `push_asset`). If suitable footage is missing, ask the user to supply it.
 
 ### How to place
 

@@ -11,11 +11,9 @@ import { extensionStorePlugin } from "./extension-store.ts";
 import { exportPlugin } from "./export.ts";
 import { exportQaPlugin } from "./export-qa.ts";
 import { exportDestinationPlugin } from "./export-destination.ts";
-import { uploadPostPlugin } from "./upload-post.ts";
 import { exportMediaSourcesPlugin } from "./export-media-sources.ts";
 import { exportStagePlugin } from "./export-stage.ts";
 import { uploadPlugin } from "./upload.ts";
-import { mobileUploadPlugin } from "./mobile-upload.ts";
 import { uploadMultipartPlugin } from "./upload-multipart.ts";
 import { extractAudioPlugin } from "./extract-audio.ts";
 import { hfProxyPlugin } from "./hf-proxy.ts";
@@ -30,17 +28,10 @@ import { mediaPreviewPlugin } from "./media-preview.ts";
 import { isolateVoicePlugin } from "./isolate-voice.ts";
 import { normalizeMediaPlugin } from "./normalize-media.ts";
 import { probeMediaPlugin } from "./probe-media.ts";
-import { imageGenerationPlugin } from "./image.ts";
-import { voiceGenerationPlugin } from "./voice.ts";
-import { aiVoiceOptions, transcriptionOptions } from "./media-provider-config.ts";
-import { soundGenerationPlugin } from "./sound.ts";
-import { musicGenerationPlugin } from "./music.ts";
-import { videoGenerationPlugin } from "./video.ts";
+import { transcriptionOptions } from "./media-provider-config.ts";
 import { e2bPlugin } from "./e2b.ts";
+import { jobStorePlugin } from "./generation-jobs.ts";
 import { subtitleExportPlugin } from "./subtitles.ts";
-import { generationProgressPlugin } from "./generation-jobs.ts";
-import { stockSearchPlugin } from "./stock.ts";
-import { firecrawlPlugin } from "./firecrawl.ts";
 import { settingsPlugin } from "./settings.ts";
 import { skillFilesPlugin } from "./skill-files.ts";
 import { skillInstallPlugin } from "./skill-install.ts";
@@ -89,12 +80,10 @@ export function serverPlugins(options: { projectStoreHttp?: boolean } = {}): Plu
     exportStagePlugin(),
     exportPlugin(),
     exportDestinationPlugin(),
-    uploadPostPlugin(),
     exportMediaSourcesPlugin(),
     exportQaPlugin(),
     uploadMultipartPlugin(),
     uploadPlugin(),
-    mobileUploadPlugin(),
     extractAudioPlugin(),
     hfProxyPlugin(),
     asrModelsPlugin(),
@@ -108,290 +97,8 @@ export function serverPlugins(options: { projectStoreHttp?: boolean } = {}): Plu
     isolateVoicePlugin(),
     normalizeMediaPlugin(),
     probeMediaPlugin(),
-    imageGenerationPlugin({
-      get baseUrl() {
-        return getKey("IMAGE_BASE_URL") || "https://api.openai.com";
-      },
-      get apiKey() {
-        return getKey("IMAGE_API_KEY") || getKey("OPENAI_API_KEY");
-      },
-      get geminiBaseUrl() {
-        return (
-          getKey("GEMINI_BASE_URL") ||
-          "https://generativelanguage.googleapis.com"
-        );
-      },
-      get geminiApiKey() {
-        return getKey("GEMINI_API_KEY");
-      },
-      get geminiModel() {
-        return getKey("GEMINI_IMAGE_MODEL") || "gemini-3.1-flash-image";
-      },
-      get minimaxBaseUrl() {
-        return getKey("MINIMAX_BASE_URL") || "https://api.minimaxi.com";
-      },
-      get minimaxApiKey() {
-        return getKey("MINIMAX_API_KEY");
-      },
-      get minimaxModel() {
-        return getKey("MINIMAX_IMAGE_MODEL") || "image-01";
-      },
-      get waveSpeedBaseUrl() {
-        return getKey("WAVESPEED_BASE_URL") || "https://api.wavespeed.ai";
-      },
-      get waveSpeedApiKey() {
-        return getKey("WAVESPEED_API_KEY");
-      },
-      get waveSpeedModel() {
-        return getKey("WAVESPEED_IMAGE_MODEL") || "wavespeed-ai/flux-dev";
-      },
-      get byteplusBaseUrl() {
-        return getKey("BYTEPLUS_BASE_URL") || "https://ark.ap-southeast.bytepluses.com/api/v3";
-      },
-      get byteplusApiKey() {
-        return getKey("BYTEPLUS_API_KEY");
-      },
-      get byteplusModel() {
-        return getKey("BYTEPLUS_IMAGE_MODEL") || "seedream-4-5-251128";
-      },
-      get xaiBaseUrl() {
-        return getKey("LLM_XAI_BASE_URL") || "https://api.x.ai/v1";
-      },
-      get xaiApiKey() {
-        return getKey("LLM_XAI_API_KEY");
-      },
-      get xaiImageModel() {
-        return getKey("XAI_IMAGE_MODEL") || "grok-imagine-image-2.0";
-      },
-      get agnesBaseUrl() {
-        return getKey("AGNES_IMAGE_BASE_URL") || "https://apihub.agnes-ai.com/v1";
-      },
-      get agnesApiKey() {
-        return getKey("AGNES_IMAGE_API_KEY");
-      },
-      get agnesImageModel() {
-        return getKey("AGNES_IMAGE_MODEL") || "agnes-image-2.5-flash";
-      },
-    }),
-    voiceGenerationPlugin({
-      get elevenBaseUrl() {
-        return getKey("ELEVENLABS_BASE_URL") || "https://api.elevenlabs.io";
-      },
-      get elevenApiKey() {
-        return getKey("ELEVENLABS_API_KEY");
-      },
-      get elevenModel() {
-        return getKey("ELEVENLABS_TTS_MODEL") || "eleven_multilingual_v2";
-      },
-      get doubaoBaseUrl() {
-        return (
-          getKey("DOUBAO_TTS_BASE_URL") || "https://openspeech.bytedance.com"
-        );
-      },
-      get doubaoApiKey() {
-        return getKey("DOUBAO_TTS_API_KEY");
-      },
-      get doubaoModel() {
-        return getKey("DOUBAO_TTS_MODEL") || "seed-audio-1.0";
-      },
-      get doubaoVoiceId() {
-        return getKey("DOUBAO_TTS_VOICE_ID");
-      },
-      get minimaxBaseUrl() {
-        return getKey("MINIMAX_BASE_URL") || "https://api.minimaxi.com";
-      },
-      get minimaxApiKey() {
-        return getKey("MINIMAX_API_KEY");
-      },
-      get minimaxModel() {
-        return getKey("MINIMAX_TTS_MODEL") || "speech-2.6-hd";
-      },
-      get inworldBaseUrl() {
-        return getKey("INWORLD_TTS_BASE_URL") || "https://api.inworld.ai";
-      },
-      get inworldApiKey() {
-        return getKey("INWORLD_TTS_API_KEY");
-      },
-      get inworldModel() {
-        return getKey("INWORLD_TTS_MODEL") || "inworld-tts-2";
-      },
-      get fishAudioBaseUrl() {
-        return getKey("FISHAUDIO_TTS_BASE_URL") || "https://api.fish.audio";
-      },
-      get fishAudioApiKey() {
-        return getKey("FISHAUDIO_TTS_API_KEY");
-      },
-      get fishAudioModel() {
-        return getKey("FISHAUDIO_TTS_MODEL") || "s2.1-pro";
-      },
-      get speechifyBaseUrl() {
-        return getKey("SPEECHIFY_TTS_BASE_URL") || "https://api.sws.speechify.com";
-      },
-      get speechifyApiKey() {
-        return getKey("SPEECHIFY_TTS_API_KEY");
-      },
-      get speechifyModel() {
-        return getKey("SPEECHIFY_TTS_MODEL") || "simba-multilingual";
-      },
-      ai: aiVoiceOptions(),
-    }),
-    soundGenerationPlugin({
-      get baseUrl() {
-        return getKey("ELEVENLABS_BASE_URL") || "https://api.elevenlabs.io";
-      },
-      get apiKey() {
-        return getKey("ELEVENLABS_API_KEY");
-      },
-      get model() {
-        return getKey("ELEVENLABS_SOUND_MODEL") || "eleven_text_to_sound_v2";
-      },
-      get soniloBaseUrl() {
-        return getKey("SONILO_BASE_URL") || "https://api.sonilo.com";
-      },
-      get soniloApiKey() {
-        return getKey("SONILO_API_KEY");
-      },
-    }),
-    musicGenerationPlugin({
-      get baseUrl() {
-        return getKey("MUREKA_BASE_URL") || "https://api.mureka.ai";
-      },
-      get apiKey() {
-        return getKey("MUREKA_API_KEY");
-      },
-      get model() {
-        return getKey("MUREKA_MUSIC_MODEL") || "auto";
-      },
-      get minimaxBaseUrl() {
-        return getKey("MINIMAX_BASE_URL") || "https://api.minimaxi.com";
-      },
-      get minimaxApiKey() {
-        return getKey("MINIMAX_API_KEY");
-      },
-      get minimaxModel() {
-        return getKey("MINIMAX_MUSIC_MODEL") || "music-2.6";
-      },
-      get atlasBaseUrl() {
-        return getKey("ATLASCLOUD_API_BASE") || "https://api.atlascloud.ai/api/v1";
-      },
-      get atlasApiKey() {
-        return getKey("ATLASCLOUD_API_KEY");
-      },
-      get atlasModel() {
-        return getKey("ATLASCLOUD_MUSIC_MODEL") || "minimax/music-2.6";
-      },
-      get soniloBaseUrl() {
-        return getKey("SONILO_BASE_URL") || "https://api.sonilo.com";
-      },
-      get soniloApiKey() {
-        return getKey("SONILO_API_KEY");
-      },
-    }),
-    videoGenerationPlugin({
-      get seedanceBaseUrl() {
-        return (
-          getKey("SEEDANCE_BASE_URL") ||
-          "https://ark.cn-beijing.volces.com/api/v3"
-        );
-      },
-      get seedanceApiKey() {
-        return getKey("SEEDANCE_API_KEY");
-      },
-      get seedanceModel() {
-        return getKey("SEEDANCE_VIDEO_MODEL") || "doubao-seedance-2-0-260128";
-      },
-      get klingBaseUrl() {
-        return getKey("KLING_BASE_URL") || "https://api-singapore.klingai.com";
-      },
-      get klingApiKey() {
-        return getKey("KLING_API_KEY");
-      },
-      get klingModel() {
-        return getKey("KLING_VIDEO_MODEL") || "kling-v3-omni";
-      },
-      get minimaxBaseUrl() {
-        return getKey("MINIMAX_BASE_URL") || "https://api.minimaxi.com";
-      },
-      get minimaxApiKey() {
-        return getKey("MINIMAX_API_KEY");
-      },
-      get minimaxModel() {
-        return getKey("MINIMAX_VIDEO_MODEL") || "MiniMax-Hailuo-02";
-      },
-      get byteplusBaseUrl() {
-        return getKey("BYTEPLUS_BASE_URL") || "https://ark.ap-southeast.bytepluses.com/api/v3";
-      },
-      get byteplusApiKey() {
-        return getKey("BYTEPLUS_API_KEY");
-      },
-      get xaiBaseUrl() {
-        return getKey("LLM_XAI_BASE_URL") || "https://api.x.ai/v1";
-      },
-      get xaiApiKey() {
-        return getKey("LLM_XAI_API_KEY");
-      },
-      get xaiVideoModel() {
-        return getKey("XAI_VIDEO_MODEL") || "grok-imagine-video-1.5";
-      },
-      get ofoxBaseUrl() {
-        return getKey("LLM_OFOX_BASE_URL") || "https://api.ofox.ai/v1";
-      },
-      get ofoxApiKey() {
-        return getKey("LLM_OFOX_API_KEY");
-      },
-      get ofoxVideoModel() {
-        return getKey("OFOX_VIDEO_MODEL") || "bytedance/seedance-2.0-fast";
-      },
-      get agnesBaseUrl() {
-        return getKey("AGNES_VIDEO_BASE_URL") || "https://apihub.agnes-ai.com/v1";
-      },
-      get agnesApiKey() {
-        return getKey("AGNES_VIDEO_API_KEY");
-      },
-      get agnesVideoModel() {
-        return getKey("AGNES_VIDEO_MODEL") || "agnes-video-2.5-flash";
-      },
-      get geminiBaseUrl() {
-        return (
-          getKey("GEMINI_BASE_URL") ||
-          "https://generativelanguage.googleapis.com"
-        );
-      },
-      get geminiApiKey() {
-        return getKey("GEMINI_API_KEY");
-      },
-      get geminiOmniVideoModel() {
-        return getKey("GEMINI_OMNI_VIDEO_MODEL") || "gemini-omni-1.2-flash";
-      },
-      get byteplusModel() {
-        return getKey("BYTEPLUS_VIDEO_MODEL") || "seedance-1-5-pro-251215";
-      },
-    }),
-    generationProgressPlugin(),
+    jobStorePlugin(),
     subtitleExportPlugin(),
-    stockSearchPlugin({
-      get pexelsApiKey() {
-        return getKey("PEXELS_API_KEY");
-      },
-      get pixabayApiKey() {
-        return getKey("PIXABAY_API_KEY");
-      },
-      get unsplashAccessKey() {
-        return getKey("UNSPLASH_ACCESS_KEY");
-      },
-      get freesoundApiKey() {
-        return getKey("FREESOUND_API_KEY");
-      },
-      get firecrawlApiKey() {
-        return getKey("FIRECRAWL_API_KEY");
-      },
-    }),
-    firecrawlPlugin({
-      get searchProvider() { return getKey("WEB_SEARCH_PROVIDER"); },
-      get apiKey() {
-        return getKey("FIRECRAWL_API_KEY");
-      },
-    }),
     e2bPlugin({
       get apiKey() {
         return getKey("E2B_API_KEY");

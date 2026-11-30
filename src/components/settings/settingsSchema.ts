@@ -1,4 +1,3 @@
-import { FAL_MODELS } from '../../../shared/fal-models';
 // Set the information architecture of the panel (first-level classification → second-level capability group → third-level provider page → fields) and pure display logic.
 // Three columns: Left tree = Category → Capability; Middle column = Vendor list under this capability; Right column = Configuration page of the selected vendor.
 // Agent LLM saves independent API URLs, API Keys and models for each vendor; the capability to generate classes can be additionally provided
@@ -13,12 +12,8 @@ import {
 import type { CodexAgentStatus } from '../../../shared/codex-agent';
 import type { CopilotAgentStatus } from '../../../shared/copilot-agent';
 import type { ClaudeCodeAgentStatus } from '../../../shared/claude-code-agent';
-import type { VendorId } from './vendorIcons';
 import {
   directory,
-  modelPicker,
-  modelText,
-  routeSelect,
   secret,
   text,
   type KeyStatusResponse,
@@ -32,7 +27,6 @@ import {
   LOCAL_ASR_SETTINGS_ROUTE,
   ROUTE_NEEDS,
   TRANSCRIPTION_SETTINGS_GROUP,
-  VOICE_SETTINGS_GROUP,
   localAsrPage,
 } from './settingsMediaProviders';
 import { AGENT_VENDOR_PAGES_WITH_VISION, PROXY_PAGE } from './settingsAgentProviders';
@@ -47,44 +41,6 @@ export type {
   SettingsGroup,
   SettingsVendorPage,
 } from './settingsFields';
-
-const MINIMAX_NOTE = 'One MiniMax key covers every capability (image / voice / video / music) — configure once.';
-const minimaxPage = (cap: string, modelField: SettingsField, title = 'MiniMax', vendor: VendorId = 'minimax'): SettingsVendorPage => ({
-  key: `${cap}/${vendor}`, vendor, title, note: MINIMAX_NOTE,
-  fields: [
-    secret('MINIMAX_API_KEY', 'API Key'),
-    text('MINIMAX_BASE_URL', 'Base URL', 'Default https://api.minimaxi.com'),
-    modelField,
-  ],
-});
-
-// BytePlus ModelArk serves image (Seedream) and video (Seedance) from the same Key/Base URL,
-// separate from LLM_BYTEPLUS_* (Agent chat) — same sharing convention as MiniMax above.
-const BYTEPLUS_NOTE = 'One BytePlus ModelArk key covers image and video generation; it is separate from the BytePlus configuration under Agent Brain.';
-const byteplusPage = (cap: string, modelField: SettingsField, title = 'BytePlus · ModelArk'): SettingsVendorPage => ({
-  key: `${cap}/byteplus`, vendor: 'byteplus', title, note: BYTEPLUS_NOTE,
-  fields: [
-    secret('BYTEPLUS_API_KEY', 'API Key'),
-    text('BYTEPLUS_BASE_URL', 'Base URL', 'Default https://ark.ap-southeast.bytepluses.com/api/v3'),
-    modelField,
-  ],
-});
-
-const falPage = (cap: 'image' | 'video'): SettingsVendorPage => ({
-  key: `${cap}/fal`, vendor: 'fal', title: 'Fal.ai',
-  note: 'Select Fal.ai as the default provider, then choose a model. An explicit model request in chat overrides this default.',
-  fields: [
-    secret('FAL_KEY', 'API Key'),
-    {
-      name: cap === 'image' ? 'FAL_IMAGE_MODEL' : 'FAL_VIDEO_MODEL',
-      label: cap === 'image' ? 'Image model' : 'Video model', kind: 'select',
-      options: [
-        { value: '', label: 'Ask every time (default)' },
-        ...FAL_MODELS.filter((model) => model.kind === cap).map(({ id, label }) => ({ value: id, label })),
-      ],
-    },
-  ],
-});
 
 export const SETTINGS_CATEGORIES: readonly SettingsCategory[] = [
   {
@@ -102,150 +58,8 @@ export const SETTINGS_CATEGORIES: readonly SettingsCategory[] = [
     ],
   },
   {
-    key: 'generation', title: 'AI Generation', icon: 'image',
+    key: 'assets', title: 'Transcription', icon: 'folder',
     groups: [
-      { key: 'image', title: 'Image', hint: 'submit_image · Text-to-image / image-to-image; any one vendor works.',
-        route: routeSelect('PREFERRED_IMAGE_VENDOR', [
-          { value: 'fal', label: 'Fal.ai' },
-          { value: 'gpt-image-2', label: 'OpenAI gpt-image' },
-          { value: 'nano-banana', label: 'Gemini Nano Banana' },
-          { value: 'image-01', label: 'MiniMax' },
-          { value: 'wavespeed', label: 'WaveSpeed' },
-          { value: 'byteplus', label: 'BytePlus · Seedream' },
-          { value: 'grok-imagine', label: 'xAI Grok Imagine' },
-          { value: 'agnes-image', label: 'Agnes Image' },
-        ]),
-        vendors: [
-          { key: 'image/openai', vendor: 'openai', title: 'OpenAI', fields: [
-            secret('IMAGE_API_KEY', 'API Key（gpt-image）'),
-            text('IMAGE_BASE_URL', 'Base URL', 'Default https://api.openai.com'),
-          ] },
-          { key: 'image/gemini', vendor: 'gemini', title: 'Google Gemini', fields: [
-            secret('GEMINI_API_KEY', 'API Key（Nano Banana）'),
-            text('GEMINI_BASE_URL', 'Base URL', 'Default https://generativelanguage.googleapis.com'),
-            modelText('GEMINI_IMAGE_MODEL', 'Image model', 'gemini-3.1-flash-image'),
-          ] },
-          falPage('image'),
-          minimaxPage('image', modelPicker('MINIMAX_IMAGE_MODEL', 'Image model', 'image-01', ['image-01', 'image-01-live'])),
-          { key: 'image/wavespeed', vendor: 'wavespeed', title: 'WaveSpeed', fields: [
-            secret('WAVESPEED_API_KEY', 'API Key'),
-            text('WAVESPEED_BASE_URL', 'Base URL', 'Default https://api.wavespeed.ai'),
-            modelText('WAVESPEED_IMAGE_MODEL', 'Image model', 'wavespeed-ai/flux-dev'),
-          ] },
-          byteplusPage('image', modelText('BYTEPLUS_IMAGE_MODEL', 'Image model', 'seedream-4-5-251128',
-            'After testing, choose a returned model or enter a model ID manually.', true), 'BytePlus · Seedream'),
-          { key: 'image/xai', vendor: 'xai', title: 'xAI · Grok Imagine',
-            note: 'Generates images with your xAI subscription session (SuperGrok / X Premium+, preferred) or LLM_XAI_API_KEY. Text-to-image: up to 4 images, 1K / 2K.',
-            fields: [
-              modelText('XAI_IMAGE_MODEL', 'Image model', 'grok-imagine-image-2.0',
-                'After testing, choose a returned model or enter a model ID manually.', true),
-            ] },
-          { key: 'image/agnes', vendor: 'agnes', title: 'Agnes AI',
-            note: 'Agnes Image 2.5 Flash: text-to-image and image-to-image. Size tiers 1K/2K/3K/4K, with many aspect ratios.',
-            fields: [
-              secret('AGNES_IMAGE_API_KEY', 'API Key'),
-              text('AGNES_IMAGE_BASE_URL', 'Base URL', 'Default https://apihub.agnes-ai.com/v1'),
-              modelText('AGNES_IMAGE_MODEL', 'Image model', 'agnes-image-2.5-flash'),
-            ] },
-        ] },
-      VOICE_SETTINGS_GROUP,
-      { key: 'video', title: 'Video', hint: 'submit_video · Text / image to video; any one vendor works.',
-        route: routeSelect('PREFERRED_VIDEO_VENDOR', [
-          { value: 'fal', label: 'Fal.ai' },
-          { value: 'seedance2', label: 'Seedance' },
-          { value: 'kling', label: 'Kling' },
-          { value: 'hailuo', label: 'MiniMax Hailuo' },
-          { value: 'byteplus', label: 'BytePlus · Seedance' },
-          { value: 'grok-imagine-video', label: 'xAI Grok Imagine' },
-          { value: 'gemini-omni', label: 'Google · Gemini Omni' },
-          { value: 'ofox', label: 'OFox · Multi-model' },
-          { value: 'agnes-video', label: 'Agnes Video' },
-        ]),
-        vendors: [
-          falPage('video'),
-          { key: 'video/seedance', vendor: 'seedance', title: 'Seedance · Volcano', fields: [
-            secret('SEEDANCE_API_KEY', 'API Key'),
-            text('SEEDANCE_BASE_URL', 'Base URL', 'Default https://ark.cn-beijing.volces.com/api/v3'),
-            modelText('SEEDANCE_VIDEO_MODEL', 'Video model', 'doubao-seedance-2-0-260128'),
-          ] },
-          { key: 'video/kling', vendor: 'kling', title: 'Kling', fields: [
-            secret('KLING_API_KEY', 'API Key'),
-            text('KLING_BASE_URL', 'Base URL', 'Default https://api-singapore.klingai.com'),
-            modelText('KLING_VIDEO_MODEL', 'Video model', 'kling-v3-omni'),
-          ] },
-          minimaxPage('video', modelPicker('MINIMAX_VIDEO_MODEL', 'Video model', 'MiniMax-Hailuo-02',
-            ['MiniMax-Hailuo-02', 'MiniMax-Hailuo-2.3', 'MiniMax-Hailuo-2.3-Fast', 'S2V-01']), 'MiniMax Hailuo', 'hailuo'),
-          byteplusPage('video', modelText('BYTEPLUS_VIDEO_MODEL', 'Video model', 'seedance-1-5-pro-251215',
-            'After testing, choose a returned model or enter a model ID manually.', true), 'BytePlus · Seedance'),
-          { key: 'video/xai', vendor: 'xai', title: 'xAI · Grok Imagine (Video)',
-            note: 'Generates videos with your xAI subscription session (SuperGrok / X Premium+, preferred) or LLM_XAI_API_KEY. Text-to-video: 1–15s, audio track included, 480p / 720p / 1080p.',
-            fields: [
-              modelText('XAI_VIDEO_MODEL', 'Video model', 'grok-imagine-video-1.5',
-                'After testing, choose a returned model or enter a model ID manually.', true),
-            ] },
-          { key: 'video/gemini-omni', vendor: 'gemini', title: 'Google · Gemini Omni Flash',
-            note: 'Uses GEMINI_API_KEY (same key as Nano Banana images). Text-to-video / image-to-video / first and last frame / up to 6 reference images; 16:9 and 9:16 only; 360p / 720p / 1080p / 4k; 3–15 seconds (3–10 with first and last frames, 10 when unset). Default model gemini-omni-1.2-flash.',
-            fields: [
-              secret('GEMINI_API_KEY', 'API Key'),
-              text('GEMINI_BASE_URL', 'Base URL', 'Default https://generativelanguage.googleapis.com'),
-              modelText('GEMINI_OMNI_VIDEO_MODEL', 'Video model', 'gemini-omni-1.2-flash',
-                'Omni video model ID from Google AI Studio / the Gemini API.'),
-            ] },
-          { key: 'video/ofox', vendor: 'ofox', title: 'OFox · Multi-model Gateway',
-            note: 'Generates videos with LLM_OFOX_API_KEY (configure OFox under Agent providers). One key covers Seedance, Wan and other video models; supports text-to-video, first-frame / first-and-last-frame image-to-video, and up to 9 reference images; duration/resolution are validated per model by the API, 2–30 seconds.',
-            fields: [
-              modelText('OFOX_VIDEO_MODEL', 'Video model', 'bytedance/seedance-2.0-fast',
-                'After testing, choose a returned model or enter a model ID manually.', true),
-            ] },
-          { key: 'video/agnes', vendor: 'agnes', title: 'Agnes AI',
-            note: 'Agnes Video 2.5 Flash: text-to-video, first/last-frame control and image/audio references. Fixed 720p, 4–12 seconds.',
-            fields: [
-              secret('AGNES_VIDEO_API_KEY', 'API Key'),
-              text('AGNES_VIDEO_BASE_URL', 'Base URL', 'Default https://apihub.agnes-ai.com/v1'),
-              modelText('AGNES_VIDEO_MODEL', 'Video model', 'agnes-video-2.5-flash'),
-            ] },
-        ] },
-      { key: 'music', title: 'Music', hint: 'submit_music · Text or finished cut to soundtrack; any one vendor works.',
-        route: routeSelect('PREFERRED_MUSIC_VENDOR', [
-          { value: 'mureka', label: 'Mureka' },
-          { value: 'minimax', label: 'MiniMax' },
-          { value: 'atlas', label: 'Atlas Cloud' },
-          { value: 'sonilo', label: 'Sonilo' },
-        ]),
-        vendors: [
-          { key: 'music/mureka', vendor: 'mureka', title: 'Mureka', fields: [
-            secret('MUREKA_API_KEY', 'API Key'),
-            text('MUREKA_BASE_URL', 'Base URL', 'Default https://api.mureka.ai'),
-            modelText('MUREKA_MUSIC_MODEL', 'Music model', 'auto'),
-          ] },
-          minimaxPage('music', modelPicker('MINIMAX_MUSIC_MODEL', 'Music model', 'music-2.6',
-            ['music-3.0', 'music-2.6', 'music-3.0-free', 'music-2.6-free', 'music-cover', 'music-cover-free'])),
-          { key: 'music/atlas', vendor: 'atlas', title: 'Atlas Cloud', fields: [
-            secret('ATLASCLOUD_API_KEY', 'API Key'),
-            text('ATLASCLOUD_API_BASE', 'Base URL', 'Default https://api.atlascloud.ai/api/v1'),
-            modelPicker('ATLASCLOUD_MUSIC_MODEL', 'Music model', 'minimax/music-2.6', ['minimax/music-2.6']),
-          ] },
-          { key: 'music/sonilo', vendor: 'sonilo', title: 'Sonilo',
-            note: 'Generate from the finished video: the rendered video is sent to Sonilo and the music follows the visual rhythm (an optional one-line style hint, or leave it blank).'
-              + 'Music comes licensed for commercial use (subject to the terms); each track includes a license_id for your records.'
-              + 'The same Key is also used to generate sound effects from the finished video (submit_sound, royalty-free).',
-            fields: [
-              secret('SONILO_API_KEY', 'API Key'),
-              text('SONILO_BASE_URL', 'Base URL', 'Default https://api.sonilo.com'),
-            ] },
-        ] },
-    ],
-  },
-  {
-    key: 'assets', title: 'Assets · Transcription', icon: 'folder',
-    groups: [
-      { key: 'stock', title: 'Stock Media', hint: 'search_stock_media · Search commercially usable photos / videos.',
-        vendors: [
-          { key: 'stock/pexels', vendor: 'pexels', title: 'Pexels', fields: [secret('PEXELS_API_KEY', 'API Key')] },
-          { key: 'stock/pixabay', vendor: 'pixabay', title: 'Pixabay', fields: [secret('PIXABAY_API_KEY', 'API Key')] },
-          { key: 'stock/unsplash', vendor: 'unsplash', title: 'Unsplash', fields: [secret('UNSPLASH_ACCESS_KEY', 'Access Key')] },
-          { key: 'stock/freesound', vendor: 'freesound', title: 'Freesound', fields: [secret('FREESOUND_API_KEY', 'API Key')] },
-        ] },
       TRANSCRIPTION_SETTINGS_GROUP,
     ],
   },
@@ -289,22 +103,6 @@ export const SETTINGS_CATEGORIES: readonly SettingsCategory[] = [
               secret('E2B_API_KEY', 'API Key'),
               text('E2B_TEMPLATE', 'Template ID (optional)', undefined,
                 'The default template has no ffmpeg; for transcode / frame-extraction tasks, build a template with ffmpeg and enter its ID.'),
-            ] },
-        ] },
-      { key: 'web', title: 'Web Scraping', hint: 'web_browser · Fetch web pages for the Agent to reference.',
-        vendors: [
-          { key: 'web/firecrawl', vendor: 'firecrawl', title: 'Firecrawl',
-            fields: [secret('FIRECRAWL_API_KEY', 'API Key')] },
-        ] },
-      { key: 'publish', title: 'Social Publishing', hint: 'publish_to_social · Publish finished exports to TikTok, Instagram, YouTube and more.',
-        vendors: [
-          { key: 'publish/upload-post', vendor: 'uploadpost', title: 'Upload-Post',
-            note: 'One Key publishes to TikTok, Instagram, YouTube, LinkedIn, Facebook, X, Threads, Pinterest and Bluesky.'
-              + 'First create a Profile in Upload-Post and connect your platform accounts, then enter the Profile name below.'
-              + 'Before publishing, the Agent always previews the platforms, title and video, and uploads only after you confirm; YouTube defaults to private.',
-            fields: [
-              secret('UPLOAD_POST_API_KEY', 'API Key'),
-              text('UPLOAD_POST_PROFILE', 'Profile', undefined, 'The Upload-Post profile name (created in the Upload-Post dashboard, with your social accounts connected).'),
             ] },
         ] },
     ],

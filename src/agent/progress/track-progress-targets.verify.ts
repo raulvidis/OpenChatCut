@@ -24,11 +24,11 @@ const base: AgentToolSchema = {
 const other: AgentToolSchema = { name: 'submit_music', description: 'x', input_schema: { type: 'object', properties: {} } };
 const [extended, untouched] = withProgressTargets([base, other]);
 const input = extended.input_schema as { required?: string[]; properties: Record<string, { enum?: string[] }> };
-assert.deepEqual(input.required, ['action'], 'source requires only action');
+assert.deepEqual(input.required, ['action', 'target'], 'source requires action and target');
 assert.deepEqual(
   input.properties.target?.enum,
-  ['generation', 'transcription', 'upload', 'visual-analysis'],
-  'all four source targets advertised',
+  ['transcription', 'upload', 'visual-analysis'],
+  'all three source targets advertised',
 );
 assert.ok(typeof input.properties.assetIds === 'object', 'assetIds param present');
 assert.equal(untouched, other, 'non-track_progress tools pass through untouched');

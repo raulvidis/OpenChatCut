@@ -9,7 +9,7 @@
 // export family wire: queued | running | completed | failed (server library, renderId)
 // transcription store: running | done | failed (Map in browser, assetId)
 // These wire strings are fixed protocol values for each task family and remain unchanged:
-// · Synchronous submit_export(generate-tools.ts, grok frozen) returns status:'completed' → The final state word of the export family is completed;
+// · Synchronous submit_export(submit-export-tools.ts) returns status:'completed' → The final state word of the export family is completed;
 // · The final word of the generated family is succeeded; the two families are originally track_progress vs track_export, and the vocabulary can be different.
 //
 // This module is the shared semantic layer underneath them: a set of canonical life cycles + a terminal authority,

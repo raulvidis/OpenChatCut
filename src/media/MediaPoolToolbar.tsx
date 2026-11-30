@@ -43,7 +43,6 @@ interface MediaPoolToolbarProps {
   onStopWatch: () => void;
   watchingFolder: string | null;
   watchBusy: boolean;
-  onMobileUpload: (restoreFocus: () => void) => void;
   onAddSolid: () => void;
   onCreateFolder: (restoreFocus: () => void) => void;
   onViewChange: () => void;
@@ -205,7 +204,6 @@ function ActionsMenu(props: MenuProps) {
     props.lifecycle.close();
   };
   const popover = open && <div ref={props.lifecycle.menuRef} role="dialog" aria-label={t('More actions')} className="cc-media-popover cc-media-actions-menu cc-media-toolbar-menu-fixed" style={props.lifecycle.actionsStyle}>
-    <button onClick={() => runModal(props.onMobileUpload)}><Icon name="qrCode" size={15} />{t('Upload from phone')}</button>
     {props.canAddSolid && <button onClick={() => run(props.onAddSolid, true)}><span className="cc-media-solid-icon">{t('C')}</span>{t('Add solid color')}</button>}
     <button onClick={() => runModal(props.onCreateFolder)}><Icon name="folderPlus" size={16} />{t('New folder')}</button>
     <DirectoryImportActions

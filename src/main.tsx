@@ -5,11 +5,11 @@ import App from './App';
 import { TranscriptWindowRoot } from './media/TranscriptWindowRoot';
 import { loadProjectFonts } from './fonts/googleFonts';
 import { hydratePlugins } from './plugins/store';
-import { initSkins } from './skins';
+import { initThemeTokens } from './themeTokens';
 import './i18n/locale';
 
-// Inject skin variables and apply persistent skin before rendering to avoid flashing the default color in the first frame.
-initSkins();
+// Inject theme token variables before rendering to avoid flashing unstyled colors in the first frame.
+initThemeTokens();
 
 // Register local font faces; TimelineComposition loads used Google faces on demand.
 loadProjectFonts();

@@ -9,8 +9,6 @@ import { folderPath } from './mediaPoolFormat';
 import { MediaPoolToolbar, type MediaToolbarMenu } from './MediaPoolToolbar';
 import type { SemanticMatch } from './semantic-search/types';
 import { filterMediaAssets, type MediaSortKey, type MediaTypeFilter } from './mediaPoolFilter';
-import { MobileUploadDialog } from './MobileUploadDialog';
-import type { MobileUploadRecord } from './mobileUploadApi';
 import { MissingMediaBanner, MusicModelsNotice, RelinkAllDialog } from './MediaPoolOverlays';
 import {
   MediaPoolDialogs,
@@ -45,7 +43,6 @@ interface MediaPoolPanelProps {
       onFailure?: (asset: MediaAsset | null, error: unknown) => void;
     },
   ) => Promise<MediaAsset>;
-  onImportMobile: (record: MobileUploadRecord) => Promise<void>;
   directoryImport: UseDirectoryImportState;
   directoryImportError: string | null;
   onAddAsset: (asset: MediaAsset) => void;
@@ -73,7 +70,7 @@ interface MediaPoolPanelProps {
 
 export function MediaPoolPanel({
   semanticScopeId, assets, folders, fps, usedAssetIds, offlineAssetIds, onAssetLoadError,
-  onImport, onImportMobile, directoryImport, directoryImportError, onAddAsset, onAddAssetsToTimeline, onAddAssetsToChat, onCreateFolder, onRenameFolder,
+  onImport, directoryImport, directoryImportError, onAddAsset, onAddAssetsToTimeline, onAddAssetsToChat, onCreateFolder, onRenameFolder,
   onDeleteFolder, onMoveAssets, onRenameAsset, onRenameAssets, onSetFavorite, onSetAssetsFavorite, onRemoveAsset, onRemoveAssets, onPasteAssets, onRelinkAsset, onAddSolid, onTranscribe,
 }: MediaPoolPanelProps) {
   const t = useT();
@@ -111,7 +108,6 @@ export function MediaPoolPanel({
   const [assetDeleteState, setAssetDeleteState] = useState<MediaAssetDeleteState | null>(null);
   const [semanticResults, setSemanticResults] = useState<SemanticMatch[] | null>(null);
   const [semanticOpenRequest, setSemanticOpenRequest] = useState(0);
-  const [mobileUploadOpen, setMobileUploadOpen] = useState(false);
   const { transcriptEntries, viewerAsset, openTranscriptViewer, closeTranscriptViewer, stepViewer } = useTranscriptViewer(assets);
   const relink = useMediaPoolRelink({
     assets,
@@ -370,7 +366,6 @@ export function MediaPoolPanel({
         onPickFolder={canPickDirectory ? () => void pickDirectory(currentFolderId) : undefined}
         onWatchFolder={canWatchDirectory ? () => void startWatch() : undefined} onStopWatch={() => void stopWatch()}
         watchingFolder={activeWatch?.directoryName ?? null} watchBusy={watchBusy}
-        onMobileUpload={(restoreFocus) => { modalFocus.remember(restoreFocus); setMobileUploadOpen(true); }}
         onAddSolid={() => onAddSolid?.()}
         onCreateFolder={createFolder}
         onViewChange={() => setView(toggleMediaView)}
@@ -456,7 +451,6 @@ export function MediaPoolPanel({
           currentFolderId, view, sort, type, setPosition: setBlankMenuPos,
           paste: onPasteAssets, setSelected,
           openSemanticSearch: () => setSemanticOpenRequest((value) => value + 1),
-          openMobileUpload: () => setMobileUploadOpen(true),
           inputRef, createFolder: () => createFolder(() => undefined),
           setView, setSort, setType,
         }}
@@ -493,7 +487,6 @@ export function MediaPoolPanel({
         onPickFolder={relinkFromFolder}
         onRelink={startRelink}
       />
-      {mobileUploadOpen && <MobileUploadDialog onClose={() => { setMobileUploadOpen(false); modalFocus.restore(); }} onImport={onImportMobile} />}
     </div>
   );
 }

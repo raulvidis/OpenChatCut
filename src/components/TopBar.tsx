@@ -2,8 +2,6 @@ import { lazy, Suspense, useState, useEffect } from 'react';
 import { theme } from '../theme';
 import { Icon } from './icons';
 import { ExportHistory } from './ExportHistory';
-import { GenerationActivity } from './GenerationActivity';
-import { SkinPicker } from './settings/SkinPicker';
 import { loadMcpGuideDialog } from './settings/mcpGuideLoader';
 import { useT } from '../i18n/locale';
 import { invokeAction, bindAction } from '../shortcuts/actionRegistry';
@@ -23,12 +21,11 @@ interface TopBarProps {
   canRedo: boolean;
   exporting?: boolean;
   exportJobCount?: number;
-  onResumeGeneration?: () => Promise<void>;
   onHome?: () => void;
   onRename?: (name: string) => void;
 }
 
-export function TopBar({ projectId, projectName, canUndo, canRedo, exporting, exportJobCount = 0, onHome, onRename, onResumeGeneration }: TopBarProps) {
+export function TopBar({ projectName, canUndo, canRedo, exporting, exportJobCount = 0, onHome, onRename }: TopBarProps) {
   const t = useT();
   const isMacDesktop = window.openChatCutDesktop?.platform === 'darwin';
   const [editing, setEditing] = useState(false);
@@ -72,8 +69,6 @@ export function TopBar({ projectId, projectName, canUndo, canRedo, exporting, ex
       <TopBarIconButton icon="plug" label={t('External agents (MCP)')} onClick={() => setMcpOpen(true)} />
       <span id="cc-agent-change-log-slot" style={{ display: 'contents' }} />
       <TopBarIconButton icon="palette" label={t('Design style (brand)')} onClick={() => invokeAction('open-design', undefined, 'toolbar')} />
-      <SkinPicker />
-      <GenerationActivity projectId={projectId} onResume={onResumeGeneration} />
       <TopBarIconButton icon="history" label={t('Version History')} onClick={() => invokeAction('open-history', undefined, 'toolbar')} />
       {/* self-contained: trigger + popover, global export history, zero props */}
       <ExportHistory />

@@ -107,24 +107,6 @@ export default defineConfig(({ mode }) => {
   // startup snapshot for the `define` (initial agent capability manifest).
   seedKeystore(env);
   const aaiKey = env.ASSEMBLYAI_API_KEY || '';
-  const imageKey = env.IMAGE_API_KEY || env.OPENAI_API_KEY || '';
-  const geminiKey = env.GEMINI_API_KEY || '';
-  const falKey = env.FAL_KEY || '';
-  const agnesKey = env.AGNES_IMAGE_API_KEY || '';
-  const agnesVideoKey = env.AGNES_VIDEO_API_KEY || '';
-  const elevenKey = env.ELEVENLABS_API_KEY || '';
-  const doubaoKey = env.DOUBAO_TTS_API_KEY || '';
-  const murekaKey = env.MUREKA_API_KEY || '';
-  // MiniMax domestic open platform — one key gates TTS / Hailuo video / music / image.
-  const minimaxKey = env.MINIMAX_API_KEY || '';
-  const seedanceKey = env.SEEDANCE_API_KEY || '';
-  const klingKey = env.KLING_API_KEY || '';
-  const pexelsKey = env.PEXELS_API_KEY || '';
-  const pixabayKey = env.PIXABAY_API_KEY || '';
-  const unsplashKey = env.UNSPLASH_ACCESS_KEY || '';
-  const freesoundKey = env.FREESOUND_API_KEY || '';
-  // Firecrawl (web_browser tool): .env.local or shell export (e.g. search-apis.env)
-  const firecrawlKey = env.FIRECRAWL_API_KEY || process.env.FIRECRAWL_API_KEY || '';
   const e2bKey = env.E2B_API_KEY || process.env.E2B_API_KEY || '';
   // E2B_TEMPLATE (+ its process.env fallback) is now read live via the keystore getter below.
 
@@ -135,15 +117,8 @@ export default defineConfig(({ mode }) => {
     define: {
       __APP_VERSION__: JSON.stringify(appPackage.version),
       __CONFIGURED_CAPS__: JSON.stringify({
-        image: Boolean(imageKey || geminiKey || minimaxKey || falKey || agnesKey),
-        voice: Boolean(doubaoKey || elevenKey || minimaxKey),
-        video: Boolean(seedanceKey || klingKey || minimaxKey || falKey || agnesVideoKey),
-        music: Boolean(murekaKey || minimaxKey),
-        sound: Boolean(elevenKey),
-        stock: Boolean(pexelsKey || pixabayKey || unsplashKey || freesoundKey),
         transcription: Boolean(aaiKey),
         sandbox: Boolean(e2bKey),
-        web: Boolean(firecrawlKey),
       }),
     },
     // public/ = user runtime only (media/uploads). Product static files live in assets/

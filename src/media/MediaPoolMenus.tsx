@@ -63,7 +63,6 @@ interface BlankMenuContext {
   paste?: (assets: MediaAsset[], folderId?: string) => void;
   setSelected: Dispatch<SetStateAction<Set<string>>>;
   openSemanticSearch: () => void;
-  openMobileUpload: () => void;
   inputRef: RefObject<HTMLInputElement | null>;
   createFolder: () => void;
   setView: Dispatch<SetStateAction<'grid' | 'list'>>;
@@ -136,7 +135,6 @@ function MediaBlankMenu({ blank: context }: Pick<MediaPoolMenusProps, 'blank'>) 
     onPaste={() => { context.paste?.(context.clipboard, context.currentFolderId); close(); }}
     onSelectAll={() => { context.setSelected((selected) => toggleVisibleAssetSelection(selected, context.visibleIds)); close(); }}
     onSemanticSearch={() => { context.openSemanticSearch(); close(); }}
-    onMobileUpload={() => { context.openMobileUpload(); close(); }}
     onUpload={() => { context.inputRef.current?.click(); close(); }}
     onCreateFolder={() => { context.createFolder(); close(); }}
     onViewToggle={() => { context.setView(toggleMediaView); close(); }}

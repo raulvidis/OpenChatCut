@@ -121,7 +121,7 @@ OpenChatCut is built for creators and developers who want AI to participate in t
 - 🤖 **Agent-native**: the built-in agent and external MCP agents share the same editing tools.
 - 🎞️ **Real timeline**: multiple video and audio tracks, transitions, effects, LUTs, zooms, and keyframes.
 - 📝 **Transcript-driven editing**: word-level transcription, text-based cuts, pause handling, speakers, and linked captions.
-- ✨ **Generation and media**: images, video, speech, music, sound effects, and online media search.
+- 🎵 **Media**: import your own footage, images, and audio (local files or URLs), plus a built-in sound-effect library.
 - 🧩 **Motion Graphics and WebGL**: editable motion templates, custom shaders, visual effects, and transitions.
 - 👁️ **Visual geometry**: in-browser person segmentation and face-safe zones — captions avoid the speaker automatically, reframe follows the subject, and overlay graphics land in empty space.
 - 📦 **Production-ready exports**: MP4, audio, captions, FCPXML, and complete project data.
@@ -152,8 +152,8 @@ The following screenshots show real OpenChatCut projects and editor states, not 
       <sub><b>Local project management</b> — Create, import, duplicate, export, and continue editing multiple real projects.</sub>
     </td>
     <td width="50%" valign="top" align="center">
-      <img src="assets/readme-pic/03-agent-transitions.png" alt="An agent generating music and editing transitions on a multitrack timeline" /><br />
-      <sub><b>Complete agent-driven editing</b> — Generate music, invoke tools, and write transitions, captions, and multitrack media directly to the timeline.</sub>
+      <img src="assets/readme-pic/03-agent-transitions.png" alt="An agent editing transitions on a multitrack timeline" /><br />
+      <sub><b>Complete agent-driven editing</b> — Invoke tools and write transitions, captions, and multitrack media directly to the timeline.</sub>
     </td>
   </tr>
   <tr>
@@ -213,10 +213,8 @@ Describe the goal → Agent reads the project → Produces verifiable edits → 
 | Transcript | Transcription jobs, word-level editing, pause compression, search, speakers, and clip views |
 | Captions | Automatic captions, named styles, translation, timeline overlays, and SRT export |
 | Motion Graphics | Built-in templates, a secure sandbox, custom templates, and video rendering |
-| AI generation | Image, video, speech, music, and sound-effect jobs with progress tracking |
-| Media | Uploads, folders, online image/video/audio search, and Firecrawl visual-media fallback |
+| Media | Uploads, folders, URL import, and a built-in sound-effect library |
 | Export | MP4, audio, captions, FCPXML, project import/export, export history, hardware-aware H.264 acceleration, and resource-aware export queueing |
-| Publishing | Agent-driven publishing of finished renders to TikTok, Instagram, YouTube, LinkedIn, Facebook, X, Threads, Pinterest, and Bluesky via Upload-Post, with a preview and explicit confirmation first |
 | Agent | Built-in conversational agent, skills, proposal-based edits, and external Streamable HTTP MCP |
 
 ---
@@ -234,8 +232,7 @@ The [OpenChatCut resource library](https://openchatcut.com/resources) is a share
 ### Discover and install
 
 - Hover visual cards to watch the complete result, or play audio resources before downloading.
-- Copy a resource's install URL into OpenChatCut's Extension Center, or download its original package.
-- Browse the website catalog inside the editor and manage installed extensions locally.
+- Download a resource's original package. (This edition has no in-app Extension Center.)
 
 ### Contribute a resource
 
@@ -251,7 +248,7 @@ Installable visual resources use the editor's `openchatcut-plugin@1` format and 
 
 - **Talking-head and interview editing**: transcribe audio or video, remove mistakes, pauses, and repetition through text, then generate captions automatically.
 - **Fast multiformat assembly**: import video, images, and audio, then let an agent create the rough cut, transitions, soundtrack, and pacing.
-- **Short-form and social content**: reframe the canvas and generate titles, captions, voice-over, music, and visual packaging.
+- **Short-form and social content**: reframe the canvas and add titles, captions, and visual packaging.
 - **Motion Graphics**: use built-in templates or ask an agent to create editable motion-graphics clips.
 - **Developer automation**: use MCP to let Codex, Claude Code, or another compatible client inspect and modify a real project.
 
@@ -299,7 +296,7 @@ The editor needs a browser [secure context](https://developer.mozilla.org/en-US/
 Only add the model or media-service credentials you actually use to `.env.local`. Features without configured third-party credentials report the missing key explicitly; local timeline editing, built-in media, and other configured capabilities continue to work.
 
 Development launches are isolated per Git checkout/worktree by default. `npm run dev` and
-`npm run desktop:dev` keep that checkout's projects, imported media, generation jobs,
+`npm run desktop:dev` keep that checkout's projects, imported media, export jobs,
 credentials, settings, and local authorization state under its own profile in
 `~/.openchatcut/dev-profiles/`. Use `npm run dev:shared` only when you intentionally need
 the legacy shared development store.
@@ -329,7 +326,7 @@ On Apple Silicon, more render workers can slow down video-heavy exports even whe
 npm run desktop:dev
 ```
 
-The desktop app uses an Electron shell with the same embedded services. The web development build and desktop build share project, agent, generation, and export logic.
+The desktop app uses an Electron shell with the same embedded services. The web development build and desktop build share project, agent, and export logic.
 
 ---
 
@@ -337,7 +334,7 @@ The desktop app uses an Electron shell with the same embedded services. The web 
 
 OpenChatCut is under active development. The editor, project format, and agent tools will continue to evolve. Prebuilt macOS, Windows, and Linux installers are published on [GitHub Releases](https://github.com/0xsline/OpenChatCut/releases); running from source remains the most transparent option for development and troubleshooting.
 
-The core timeline, local projects, built-in media, and manual editing do not depend on cloud services. Connected features such as AI models, online media, generation, and transcription are enabled only after you configure the corresponding services.
+The core timeline, local projects, built-in media, and manual editing do not depend on cloud services. Connected features such as AI models and cloud transcription are enabled only after you configure the corresponding services.
 
 ---
 
@@ -383,7 +380,7 @@ Codex app/CLI and Claude Code use the same session workflow:
 
 Approval in Codex or Claude controls whether the client may call a tool. OpenChatCut project approval is required only for `manual` sessions; `auto` sessions explicitly bypass that review. Either mode commits the applied operations atomically as one undo step.
 If an `auto` session becomes stale, it returns an error instead of falling back to manual approval; discard it and start a new session.
-Only draft-safe project read/edit tools are exposed in these sessions. Generation, export, project deletion, and other immediate side-effect tools stay unavailable because a rejected proposal could not roll them back.
+Only draft-safe project read/edit tools are exposed in these sessions. Export, project deletion, and other immediate side-effect tools stay unavailable because a rejected proposal could not roll them back.
 
 ### Codex
 
@@ -500,9 +497,9 @@ Clients must send `Authorization: Bearer <token>`. The current bridge is designe
 | `src/transcript/` | Transcription, word-level editing, and transcript UI |
 | `src/captions/` | Caption models, styles, controls, and preview layer |
 | `src/gl/` | WebGL effects, transitions, and shader runtime |
-| `src/generate/` | Clients for image, video, speech, music, and sound-effect generation |
+| `src/generate/` | Synchronous media and subtitle export clients |
 | `src/persist/` | Project, chat, version, and media persistence |
-| `server/plugins/` | Generation, transcription, media, export, and storage services |
+| `server/plugins/` | Transcription, media, export, and storage services |
 | `desktop/` | Electron main process and embedded services |
 | `remotion/` | Headless rendering and export pipeline |
 
@@ -512,7 +509,7 @@ Clients must send `Authorization: Bearer <token>`. The current bridge is designe
 
 - Projects, chat history, and version data are stored in the shared local store under `~/.openchatcut`; IndexedDB provides a browser-side cache and legacy-data migration.
 - User media is stored in a local media directory that you can back up or migrate.
-- Whether AI requests leave your machine depends on the model, generation, or media services you configure.
+- Whether AI requests leave your machine depends on the model or transcription services you configure.
 - Unconfigured cloud features do not affect the local timeline or editing of existing media.
 - When exposing MCP externally, configure a Bearer Token and restrict network access to the editor endpoint.
 
@@ -528,13 +525,6 @@ Clients must send `Authorization: Bearer <token>`. The current bridge is designe
 - Local media directories and R2 credentials are managed by the server and never written into project JSON.
 
 ---
-
-### Fal.ai image and video generation
-
-Fal.ai is an optional generation provider with an explicit image/video model catalog.
-Configure it under **Settings → AI Generation → Image or Video → Fal.ai**.
-See [Fal setup, supported models, and extension guide](FAL.md) for supported modes,
-server-only credentials, and checks that do not spend generation credits.
 
 ## Development and Verification
 
@@ -572,7 +562,6 @@ OpenChatCut is built with the following core projects and specifications:
 | [Vercel AI SDK](https://ai-sdk.dev/) | Provider-neutral model streaming and tool calling for the built-in Agent. |
 | [tt-a1i/archify](https://github.com/tt-a1i/archify) | Tool used to define, validate, and generate the README's runtime architecture diagram. |
 
-JianYing / CapCut draft export is powered by [capcut-cli](https://github.com/renezander030/capcut-cli).
 
 This list covers the project's major technical foundations. It does not replace the licenses bundled with individual dependencies, fonts, or binaries. See `package-lock.json` for JavaScript dependency versions and [`assets/fonts/LICENSES.md`](assets/fonts/LICENSES.md) for font licenses.
 
@@ -605,25 +594,6 @@ Third-party components and assets remain subject to their respective licenses.
 
 ---
 
-
-## Web research in the built-in agent
-
-`web_search` and basic `web_browser` page reading use Firecrawl, which needs a
-`FIRECRAWL_API_KEY`. To use [Parallel Search MCP](https://docs.parallel.ai/integrations/mcp/search-mcp)
-instead, which needs no account or API key, set `WEB_SEARCH_PROVIDER=parallel` in
-`.env.local` and restart. Parallel search returns source URLs, titles and relevant
-excerpts; its page reading returns markdown excerpts rather than full-page HTML or
-screenshots. Queries and requested URLs are sent to the selected provider. Anonymous
-access has service quotas; provider errors are returned without switching providers.
-
-Leaving `WEB_SEARCH_PROVIDER` empty or setting `firecrawl` keeps Firecrawl, and
-`disabled` turns basic search and page reading off. A tool call can pick
-`provider: "firecrawl"`, and `"parallel"` only once Parallel is enabled. Search
-locale and time filters, screenshots, browser actions, structured extraction,
-full-page formats, mapping, crawling and batch scraping always need Firecrawl and its key.
-
-Related search and page-reading calls reuse an opaque conversation ID. Clearing
-the chat starts a new ID; the project ID and chat text are never used as that ID.
 
 ## Contributing
 

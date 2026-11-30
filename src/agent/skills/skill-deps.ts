@@ -8,7 +8,8 @@ import type { CapabilityKey } from '../capabilities';
 import { currentCaps } from '../capabilities';
 import type { SkillDefinition } from './skill-types';
 
-export type SkillDependencyKind = CapabilityKey | 'runtime' | 'ffmpeg';
+/** 'unavailable' = a service this app does not offer (AI media generation, web scraping). */
+export type SkillDependencyKind = CapabilityKey | 'runtime' | 'ffmpeg' | 'unavailable';
 
 export interface SkillDependency {
   kind: SkillDependencyKind;
@@ -25,7 +26,7 @@ interface Rule {
 
 const RULES: Rule[] = [
   {
-    kind: 'image',
+    kind: 'unavailable',
     service: 'image generation (still keyframes)',
     keywords: [
       'dall-e', 'dalle', 'midjourney', 'stable diffusion', 'sdxl', 'flux',
@@ -34,7 +35,7 @@ const RULES: Rule[] = [
     ],
   },
   {
-    kind: 'video',
+    kind: 'unavailable',
     service: 'video generation',
     keywords: [
       'sora', 'kling', 'Kling', 'seedance', 'runway', 'hailuo', '海螺', 'veo',
@@ -42,7 +43,7 @@ const RULES: Rule[] = [
     ],
   },
   {
-    kind: 'voice',
+    kind: 'unavailable',
     service: 'voice / TTS (voiceover / speech synthesis)',
     keywords: [
       'elevenlabs', 'doubao tts', 'minimax tts', 'inworld tts', 'fish audio tts',
@@ -52,12 +53,12 @@ const RULES: Rule[] = [
     ],
   },
   {
-    kind: 'music',
+    kind: 'unavailable',
     service: 'music generation',
     keywords: ['suno', 'music generation', '作曲', 'Music', 'bgm generation'],
   },
   {
-    kind: 'sound',
+    kind: 'unavailable',
     service: 'sound effects',
     keywords: ['sound effects', 'sfx', 'Sound Effects'],
   },
@@ -70,7 +71,7 @@ const RULES: Rule[] = [
     ],
   },
   {
-    kind: 'web',
+    kind: 'unavailable',
     service: 'web extraction (web scraping/search)',
     keywords: ['firecrawl', 'web search', '网页搜索', 'web scraper', '爬取', 'web_browser'],
   },
@@ -111,15 +112,8 @@ export function detectSkillDependencies(text: string): SkillDependency[] {
 }
 
 const CAP_LABEL: Record<CapabilityKey, string> = {
-  image: 'image generation (submit_image)',
-  voice: 'voice/TTS (submit_voice)',
-  video: 'video generation (submit_video)',
-  music: 'music generation (submit_music)',
-  sound: 'sound generation (submit_sound)',
-  stock: 'stock media (search_stock_media)',
   transcription: 'transcription (transcribe_track)',
   sandbox: 'sandbox (run_code)',
-  web: 'web extraction (web_browser)',
 };
 
 /**
@@ -154,8 +148,9 @@ export function skillDependencyPrompt(
       );
       continue;
     }
-    if (dep.kind === 'stock') {
-      lines.push(`- ${dep.service}: if the workflow needs stock media, follow the available-capabilities list above.`);
+    if (dep.kind === 'unavailable') {
+      missing.push(dep.service);
+      lines.push(`- ${dep.service}: not offered by this app (found "${dep.keyword}") — ask the user to supply the needed media instead.`);
       continue;
     }
     if (caps[dep.kind]) {

@@ -25,9 +25,8 @@ const catalog = [
   schema('verify_export'),
   schema('web_crawl'),
   schema('list_audio'),
-  schema('submit_voice'),
   schema('transcribe_track'),
-  schema('search_stock_media'),
+  schema('download_media'),
   schema('music_edit_plan'),
   schema('sync_cuts_to_music'),
 ];
@@ -41,16 +40,6 @@ assert.deepEqual(neutral.names(), [
   'ask_followup_questions',
   'report_user_friction',
 ]);
-
-for (const prompt of [
-  'Use OpenAI TTS with my selected voice.',
-  'Use Gemini TTS with my selected voice.',
-  'Use Mistral TTS with my selected voice.',
-  'Use Cartesia TTS with my selected voice.',
-]) {
-  const activation = new ToolActivation(catalog, [{ role: 'user', content: prompt }]);
-  assert.ok(activation.names().includes('submit_voice'), `${prompt} exposes submit_voice`);
-}
 
 for (const prompt of [
   'Use Deepgram transcription for this track.',
@@ -127,18 +116,18 @@ const audioRouted = new ToolActivation(catalog, [
   { role: 'user', content: '看看当前可用音频条目有多少，只报数量' },
 ]);
 assert.ok(audioRouted.names().includes('list_audio'), 'natural-language audio requests expose the audio catalog');
-const stockMusicEdit = new ToolActivation(catalog, [
+const importMusicEdit = new ToolActivation(catalog, [
   {
     role: 'user',
-    content: '联网在 Pixabay 搜索视频，导入后按音乐每 2 拍卡点剪辑',
+    content: '下载这个视频链接，导入后按音乐每 2 拍卡点剪辑',
   },
 ]);
 assert.ok(
-  stockMusicEdit.names().includes('search_stock_media'),
-  'multi-domain stock-video edit requests keep the stock search schema active',
+  importMusicEdit.names().includes('download_media'),
+  'multi-domain import + edit requests keep the URL import schema active',
 );
-assert.ok(stockMusicEdit.names().includes('music_edit_plan'));
-assert.ok(stockMusicEdit.names().includes('sync_cuts_to_music'));
+assert.ok(importMusicEdit.names().includes('music_edit_plan'));
+assert.ok(importMusicEdit.names().includes('sync_cuts_to_music'));
 const readOnlyTimeline = new ToolActivation(catalog, [
   { role: 'user', content: '查看当前时间线，只告诉我片段信息，不要修改' },
 ]);

@@ -16,7 +16,7 @@ import {
 import { uploadedMediaRelinkPatch } from './mediaAssetRelink';
 import { createImportContentIdentityHooks } from './importContentIdentity';
 
-assert.equal(normalizeMediaName('  Trip cover.PNG  '), 'Trip cover.png');
+assert.equal(normalizeMediaName('  Trip cover.PNG  '), 'trip cover.png');
 assert.equal(normalizeMediaName('ＡＢＣ.mp4'), 'abc.mp4');
 assert.equal(findMediaNameConflict([{ id: 'a', name: 'Trip cover.PNG' }], 'Trip cover.png')?.id, 'a');
 assert.equal(isMediaImportCancelled(new MediaImportCancelledError()), true);

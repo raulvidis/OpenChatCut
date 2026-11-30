@@ -139,7 +139,6 @@ const commonPrefixLength = (a: string, b: string): number => {
   });
   assert.match(prompt, /Keep captions within two lines/);
   assert.match(prompt, /Follow it for every edit/);
-  assert.match(SYSTEM_PROMPT, /creative direction and asset plan/);
   assert.match(SYSTEM_PROMPT, /Never claim or imply success after an unresolved tool failure/);
 }
 
@@ -171,7 +170,7 @@ const commonPrefixLength = (a: string, b: string): number => {
   assert.match(auto, /# Auto-apply mode \(YOLO\)/);
   assert.match(auto, /overrides the '# Planning and confirmation' rules above/);
   assert.match(auto, /do NOT stop between major stages for confirmation/i);
-  assert.match(auto, /do NOT confirm the creative direction or asset plan/i);
+  assert.match(auto, /do NOT stop between major stages for confirmation/i);
   const autoCtx = {
     getState: () => ({ fps: 30, width: 1920, height: 1080, selectedId: null, tracks: { V1: { kind: 'video' } }, trackOrder: ['V1'], items: [] }),
     getDoc: () => ({ version: 3, assets: [], mediaFolders: [], activeTimelineId: 'tl1', timelines: [] }),

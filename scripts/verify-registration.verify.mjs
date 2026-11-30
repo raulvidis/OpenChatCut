@@ -9,7 +9,7 @@
 // node scripts/verify-registration.verify.mjs
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 /**
@@ -24,7 +24,9 @@ const EXCLUDED = new Map([]);
 const root = fileURLToPath(new URL('..', import.meta.url));
 const tracked = execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf8' })
   .split('\n')
-  .filter((file) => /\.verify\.(ts|tsx|mjs)$/.test(file));
+  .filter((file) => /\.verify\.(ts|tsx|mjs)$/.test(file))
+  // Tracked files deleted in the working tree are pending removals, not unregistered tests.
+  .filter((file) => existsSync(new URL(`../${file}`, import.meta.url)));
 
 assert.ok(tracked.length > 100, `expected the repo to track many verifies, found ${tracked.length}`);
 

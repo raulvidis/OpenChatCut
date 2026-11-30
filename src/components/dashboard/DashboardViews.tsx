@@ -10,7 +10,6 @@ import {
   McpGuideDialog, MediaCleanupDialog, SettingsDialog, ShortcutsDialog,
 } from './dashboardDialogs';
 import { useDashboardDialogPrefetch } from './dashboardDialogLoaders';
-import { SkinPicker } from '../settings/SkinPicker';
 import {
   card, importBtn, miniBtn, modelSetupButton, modelSetupCard, modelSetupIcon,
   nameInput, newCard, searchBox, searchClear, searchEmpty, searchIcon, searchInput,
@@ -66,7 +65,6 @@ export function DashboardTitlebarContent({ model }: { model: DashboardModel }) {
         <DashboardHeaderLinks />
         <button onClick={() => model.setDialog('mcp', true)} data-tip={t('External agents (MCP)')} aria-label={t('External agents (MCP)')} className="cc-header-btn cc-tip cc-tip-r" style={settingsBtn}><Icon name="plug" size={16} /></button>
         <button onClick={() => model.setDialog('shortcuts', true)} data-tip={t('Edit keyboard shortcuts')} aria-label={t('Edit keyboard shortcuts')} className="cc-header-btn cc-tip cc-tip-r" style={settingsBtn}><Icon name="keyboard" size={16} /></button>
-        <SkinPicker />
         <button onClick={() => model.setDialog('settings', true)} data-tip={t('Settings · API Keys')} aria-label={t('Settings · API Keys')} className="cc-header-btn cc-tip cc-tip-r" style={settingsBtn}><Icon name="sliders" size={16} /></button>
       </span>
     </>

@@ -20,19 +20,17 @@ The Gemini Omni motion pass animates the layers.
 Scripts need npm install; run them through the run_code sandbox.`;
 
 const capsAllOn = (): Record<CapabilityKey, boolean> => ({
-  image: true, voice: true, video: true, music: true, sound: true,
-  stock: true, transcription: true, sandbox: true, web: true,
+  transcription: true, sandbox: true,
 });
 const capsAllOff = (): Record<CapabilityKey, boolean> => ({
-  image: false, voice: false, video: false, music: false, sound: false,
-  stock: false, transcription: false, sandbox: false, web: false,
+  transcription: false, sandbox: false,
 });
 
 // --- detection -----------------------------------------------------------
 
 const deps = detectSkillDependencies(SAMPLE);
 const kinds = deps.map((d) => d.kind);
-for (const expected of ['runtime', 'image', 'video', 'voice', 'sound', 'ffmpeg'] as const) {
+for (const expected of ['runtime', 'unavailable', 'ffmpeg'] as const) {
   assert.ok(kinds.includes(expected), `expected dependency kind ${expected}, got ${kinds.join(',')}`);
 }
 // sandbox hints (shell commands, npm install) should also surface
@@ -59,10 +57,10 @@ const custom = {
 };
 const onPrompt = skillDependencyPrompt(custom, `${custom.description}\n${custom.body}`, capsAllOn());
 assert.ok(onPrompt.includes('<selected_skill_adaptation>'), 'adaptation block must be present');
-assert.ok(onPrompt.includes('use the local tool instead'), 'configured image must say local substitute');
+assert.ok(onPrompt.includes('use the local tool instead'), 'configured sandbox must say local substitute');
 assert.ok(onPrompt.includes('available here'), 'ffmpeg must be available');
 assert.ok(!onPrompt.includes('NOT configured'), 'no missing services when caps on');
-assert.ok(onPrompt.includes('substituted with this app'), 'on-path tells the user about substitution');
+assert.ok(onPrompt.includes('not offered by this app'), 'generation services are flagged as unavailable');
 
 // --- prompt: nothing configured → missing wording + settings guidance ---------
 

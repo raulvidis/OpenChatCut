@@ -1,9 +1,8 @@
 // track_progress target=transcription — readiness of the "upload-and-transcribe" ASR jobs
 // track_progress reads the job table; transcription runs client-side, so the
-// "table" is the in-browser transcribe-jobs registry). generate-tools.ts owns
-// target=generation; this Claude-owned handler is dispatched from tools.ts for
-// target=transcription so that file stays untouched. On a terminal job it writes the
-// words onto the pool asset (drafted like generation's completedAssets), so clips
+// "table" is the in-browser transcribe-jobs registry). This handler is dispatched
+// from progress-tools.ts for target=transcription. On a terminal job it writes the
+// words onto the pool asset, so clips
 // placed afterwards inherit the transcript while preserving word/frame alignment.
 import type { AgentContext } from '../context';
 import type { MediaAsset } from '../../editor/types';

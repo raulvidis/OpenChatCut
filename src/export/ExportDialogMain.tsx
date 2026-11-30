@@ -105,10 +105,8 @@ export function ExportDialogMain({ state, project, model }: { state: TimelineSta
         <StructuredExportFailure model={model} />
       </div>
       <BackgroundExportJobs model={model} />
-      {model.tab !== 'jianying' && (
-        <ExportDestinationBar busy={!!workflow.busy} choosing={workflow.choosingDestination}
-          destination={workflow.destination} onChoose={workflow.chooseDestination} />
-      )}
+      <ExportDestinationBar busy={!!workflow.busy} choosing={workflow.choosingDestination}
+        destination={workflow.destination} onChoose={workflow.chooseDestination} />
       <ExportFooter tab={model.tab} outputName={model.outputName} videoSummary={model.videoSummary}
         disabled={model.disabled} workflow={workflow} />
     </main>

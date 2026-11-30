@@ -114,7 +114,6 @@ try {
     onSelectAll: () => undefined,
     onUpload: () => undefined,
     onSemanticSearch: () => undefined,
-    onMobileUpload: () => undefined,
     onCreateFolder: () => undefined,
     onViewToggle: () => undefined,
     onSort: () => undefined,
@@ -124,7 +123,6 @@ try {
   assert.match(blankMenuMarkup, />Select all</);
   assert.match(blankMenuMarkup, />Upload media</);
   assert.match(blankMenuMarkup, />Local semantic search</);
-  assert.match(blankMenuMarkup, />Upload from phone</);
   assert.match(blankMenuMarkup, />New folder</);
   assert.match(blankMenuMarkup, /aria-label="Sort media"/);
   assert.match(blankMenuMarkup, /aria-label="Filter media"/);

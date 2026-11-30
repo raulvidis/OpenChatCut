@@ -1,26 +1,9 @@
 import { getKey } from '../keystore.ts';
 import type { TranscriptionOptions } from './transcription-types.ts';
-import type { AiVoiceOptions } from './voice-types.ts';
 
 export function versionedApiBaseUrl(baseUrl: string, version: string): string {
   const clean = baseUrl.replace(/\/+$/, '');
   return /\/v\d+(?:beta)?$/i.test(clean) ? clean : `${clean}/${version}`;
-}
-
-export function aiVoiceOptions(): AiVoiceOptions {
-  return {
-    get openaiBaseUrl() { return getKey('IMAGE_BASE_URL') || 'https://api.openai.com'; },
-    get openaiApiKey() { return getKey('OPENAI_API_KEY'); },
-    get openaiModel() { return getKey('OPENAI_TTS_MODEL') || 'gpt-4o-mini-tts'; },
-    get geminiBaseUrl() { return getKey('GEMINI_BASE_URL') || 'https://generativelanguage.googleapis.com'; },
-    get geminiApiKey() { return getKey('GEMINI_API_KEY'); },
-    get geminiModel() { return getKey('GEMINI_TTS_MODEL') || 'gemini-2.5-flash-preview-tts'; },
-    get mistralBaseUrl() { return getKey('LLM_MISTRAL_BASE_URL') || 'https://api.mistral.ai/v1'; },
-    get mistralApiKey() { return getKey('LLM_MISTRAL_API_KEY'); },
-    get mistralModel() { return getKey('MISTRAL_TTS_MODEL') || 'voxtral-mini-tts-2603'; },
-    get cartesiaApiKey() { return getKey('CARTESIA_API_KEY'); },
-    get cartesiaModel() { return getKey('CARTESIA_TTS_MODEL') || 'sonic-3'; },
-  };
 }
 
 export function transcriptionOptions(): TranscriptionOptions {

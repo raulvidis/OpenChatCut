@@ -48,7 +48,6 @@ const CHROME_FILES = [
   'src/components/chat/ChatComposer.tsx',
   'src/components/settings/DesignStylePanel.tsx',
   'src/components/settings/SettingsDialog.tsx',
-  'src/components/settings/SkinPicker.tsx',
   'src/components/settings/settingsVendorPane.tsx',
   'src/components/timeline/ClipContextMenu.tsx',
   'src/components/timeline/MarkerEditor.tsx',

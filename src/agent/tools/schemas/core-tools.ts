@@ -1,9 +1,7 @@
 import type { AgentToolSchema } from '../../tool-schema';
-import { jianyingExportToolSchema } from '../jianying-export-tool';
 
 /** Core schemas shared by the browser registry and the server-side data-only executor. */
 export const CORE_TOOL_SCHEMAS: AgentToolSchema[] = [
-  jianyingExportToolSchema,
   {
     name: 'read_timeline',
     description: 'Read the current timeline: fps and every clip, including canonical media linkage (sourceAssetId, resolvedSourceAssetId, linkStatus), exact source window (srcInFrame, sourceStartFrame, sourceDurationInFrames, sourceEndFrameExclusive), and editable state (keyframes, transform, filters, volume, fades). Call this first to see current state before editing.',

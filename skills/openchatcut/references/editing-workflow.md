@@ -20,10 +20,6 @@ Call `load_skill` after targeting the project and before specialized work. Commo
 - `talking-head-guide`
 - `transcription`
 - `create-motion-graphics`
-- `image-gen`
-- `video-gen`
-- `voice`
-- `music`
 - `shader-gen`
 - `export`
 - `verification`
@@ -40,7 +36,7 @@ argument.
   stale.
 - Use `view_timeline_frames`, `inspect_color`, or the verification skill after
   visual edits.
-- Keep generation and other immediate side effects outside a proposal unless
+- Keep immediate side effects (export, sandbox runs) outside a proposal unless
   the exposed tool explicitly supports the draft session.
 
 ## Review and finish

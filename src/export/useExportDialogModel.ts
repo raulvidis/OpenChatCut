@@ -51,7 +51,6 @@ export const EXPORT_TABS = [
   { key: 'mg', label: 'Motion layers', summary: 'ProRes 4444', icon: 'sparkles' },
   { key: 'subtitles', label: 'Caption file', summary: 'SRT / TXT', icon: 'captions' },
   { key: 'xml', label: 'Edit project', summary: 'FCPXML', icon: 'clipboard' },
-  { key: 'jianying', label: 'JianYing Draft', summary: 'CapCut / JianYing', icon: 'video' },
 ] as const satisfies ReadonlyArray<{ key: ExportTab; label: string; summary: string; icon: IconName }>;
 
 export const EXPORT_ACTION_LABELS: Record<ExportTab, string> = {
@@ -60,7 +59,6 @@ export const EXPORT_ACTION_LABELS: Record<ExportTab, string> = {
   mg: 'Export motion layers',
   subtitles: 'Download captions',
   xml: 'Create edit project',
-  jianying: 'Export JianYing Draft',
 };
 
 export const EXPORT_FPS = [...EXPORT_FPS_OPTIONS];
@@ -187,7 +185,6 @@ function outputName(base: string, tab: ExportTab, video: ExportVideoSettings, su
   if (tab === 'audio') return `${base}.mp3`;
   if (tab === 'subtitles') return `${base}.${subtitles.format}`;
   if (tab === 'xml') return `${base}-${nleFormat === 'fcp_xml_resolve' ? 'resolve' : 'premiere'}.fcpxml`;
-  if (tab === 'jianying') return `${base}-jianying`;
   return mgOutput;
 }
 

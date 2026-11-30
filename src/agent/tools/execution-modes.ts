@@ -37,7 +37,6 @@ export const PARALLEL_TOOL_NAMES: ReadonlySet<string> = new Set([
   // search surfaces
   'search_content',
   'search_fonts',
-  'web_search',
   'ToolSearch',
   // artifacts / history
   'read_agent_artifact',

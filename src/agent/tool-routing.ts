@@ -19,8 +19,7 @@ const GENERATE_VERBS = [
   'generate', 'create', 'make', 'synthesize', '生成', '创建', '制作', '合成',
 ];
 const GENERATE_TARGETS = [
-  'image', 'picture', 'photo', 'poster', 'video', 'music', 'sound', 'voiceover', 'shader',
-  '图片', '图像', '照片', '海报', '视频', '音乐', '音效', '配音', '着色器',
+  'shader', 'motion graphic', 'animation', '着色器', '动效',
 ];
 
 const ROUTING_GROUPS: readonly RoutingGroup[] = [
@@ -45,13 +44,6 @@ const ROUTING_GROUPS: readonly RoutingGroup[] = [
       '画幅', '横转竖', '竖转横', '视频比例', '画布比例',
     ],
     tools: ['set_aspect_ratio', 'apply_layout', 'auto_reframe'],
-  },
-  {
-    requestContext: [
-      ['elevenlabs', 'doubao', 'minimax', 'inworld', 'fish audio', 'fishaudio', 'speechify', 'openai', 'gemini', 'mistral', 'cartesia'],
-      ['tts', 'text-to-speech', 'speech synthesis', 'voice generation', 'voiceover generation', '配音', '语音合成'],
-    ],
-    tools: ['submit_voice', 'track_progress', 'rerun_generation'],
   },
   {
     requestContext: [
@@ -100,25 +92,17 @@ const ROUTING_GROUPS: readonly RoutingGroup[] = [
   {
     requestContext: [GENERATE_VERBS, GENERATE_TARGETS],
     tools: [
-      'submit_image', 'submit_voice', 'submit_sound', 'submit_music', 'submit_video',
-      'submit_shader', 'submit_motion_graphic', 'track_progress', 'rerun_generation',
+      'submit_shader', 'submit_motion_graphic',
     ],
   },
   {
-    requestKeywords: ['import', 'upload', 'download', 'media', 'asset', 'stock', '素材', '导入', '上传', '下载', '媒体', '版权'],
+    requestKeywords: ['import', 'upload', 'download', 'media', 'asset', '素材', '导入', '上传', '下载', '媒体', '版权'],
     tools: [
       'search_media', 'manage_media_pool', 'download_media', 'push_asset', 'import_url_asset',
-      'search_stock_media', 'edit_asset', 'import_media', 'finalize_uploaded_asset',
+      'edit_asset', 'import_media', 'finalize_uploaded_asset',
       'request_asset_download', 'probe_media',
       'browse_local_media', 'import_asset', 'import_assets', 'import_folder',
     ],
-  },
-  {
-    requestKeywords: [
-      'publish', 'post to', 'post on', 'post it', 'share to', 'upload to', 'upload-post',
-      '发布', '发到', '上传到',
-    ],
-    tools: ['publish_to_social', 'track_social_publish', 'submit_render_job', 'track_export'],
   },
   {
     requestKeywords: ['export', 'render', 'xml', 'prores', 'premiere', 'resolve', '导出', '渲染', '成片'],
@@ -148,9 +132,9 @@ const ROUTING_GROUPS: readonly RoutingGroup[] = [
     ],
   },
   {
-    requestKeywords: ['web', 'search', 'crawl', 'website', 'skill', 'code', '网页', '搜索', '抓取', '网站', '技能', '脚本'],
+    requestKeywords: ['skill', 'code', '技能', '脚本'],
     tools: [
-      'web_browser', 'web_search', 'web_map', 'web_crawl', 'web_batch_scrape', 'manage_skill',
+      'manage_skill',
       'install_skill', 'run_skill_script', 'run_code', 'search_fonts',
     ],
   },

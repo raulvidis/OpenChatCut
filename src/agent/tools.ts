@@ -9,14 +9,14 @@ import { TIMELINE_TOOL_NAMES, TIMELINE_TOOL_SCHEMAS } from './tools/schemas/time
 import { SCRIPT_TOOL_NAMES, SCRIPT_TOOL_SCHEMAS } from './tools/schemas/script-tools';
 import { FRAMES_TOOL_NAMES, FRAMES_TOOL_SCHEMAS } from './tools/schemas/frames-tool';
 import { SCENE_DETECTION_TOOL_NAMES, SCENE_DETECTION_TOOL_SCHEMAS } from './tools/schemas/scene-detection-tools';
-import { GENERATE_TOOL_NAMES, GENERATE_TOOL_SCHEMAS } from './tools/generate-schemas';
+import { SUBMIT_EXPORT_TOOL_NAMES, SUBMIT_EXPORT_TOOL_SCHEMAS } from './tools/schemas/submit-export-tools';
 import { EFFECT_TOOL_NAMES, EFFECT_TOOL_SCHEMAS } from './tools/schemas/effect-tools';
 import { LIBRARY_TOOL_NAMES, LIBRARY_TOOL_SCHEMAS } from './tools/schemas/library-tools';
 import { EDIT_ITEM_TOOL_NAMES, EDIT_ITEM_TOOL_SCHEMAS } from './tools/schemas/edit-item-tools';
 import { MEDIA_POOL_TOOL_NAMES, MEDIA_POOL_TOOL_SCHEMAS } from './tools/schemas/media-pool-tools';
 import { TRACK_TOOL_NAMES, TRACK_TOOL_SCHEMAS } from './tools/schemas/track-tools';
 import { DESIGN_TOOL_NAMES, DESIGN_TOOL_SCHEMAS } from './tools/schemas/design-tools';
-import { STOCK_TOOL_NAMES, STOCK_TOOL_SCHEMAS } from './tools/schemas/stock-tools';
+import { URL_IMPORT_TOOL_NAMES, URL_IMPORT_TOOL_SCHEMAS } from './tools/schemas/url-import-tools';
 import { CAPTIONS_TOOL_NAMES, CAPTIONS_TOOL_SCHEMAS } from './tools/schemas/captions-tools';
 import { CAPTION_AVOIDANCE_TOOL_NAMES, CAPTION_AVOIDANCE_TOOL_SCHEMAS } from './tools/caption-avoidance-tools';
 import { PLACE_GRAPHICS_TOOL_NAMES, PLACE_GRAPHICS_TOOL_SCHEMAS } from './tools/placement-tools';
@@ -25,7 +25,6 @@ import { HIGHLIGHT_TOOL_NAMES, HIGHLIGHT_TOOL_SCHEMAS } from './tools/schemas/hi
 import { REFRAME_TOOL_NAMES, REFRAME_TOOL_SCHEMAS } from './tools/schemas/reframe-tools';
 import { EXPORT_TOOL_NAMES, EXPORT_TOOL_SCHEMAS } from './tools/schemas/export-tools';
 import { EXPORT_QA_TOOL_NAMES, EXPORT_QA_TOOL_SCHEMAS } from './tools/schemas/export-qa-tools';
-import { PUBLISH_TOOL_NAMES, PUBLISH_TOOL_SCHEMAS } from './tools/schemas/publish-tools';
 import { TEMPLATE_TOOL_NAMES, TEMPLATE_TOOL_SCHEMAS } from './tools/schemas/template-tools';
 import { LOUDNESS_TOOL_NAMES, LOUDNESS_TOOL_SCHEMAS } from './tools/schemas/loudness-tools';
 import { ISOLATE_VOICE_TOOL_NAMES, ISOLATE_VOICE_TOOL_SCHEMAS } from './tools/schemas/isolate-voice-tools';
@@ -36,7 +35,6 @@ import { WATERMARK_TOOL_NAMES, WATERMARK_TOOL_SCHEMAS } from './tools/schemas/wa
 import { MARKERS_TOOL_NAMES, MARKERS_TOOL_SCHEMAS } from './tools/schemas/markers-tools';
 import { MG_VIDEO_TOOL_NAMES, MG_VIDEO_TOOL_SCHEMAS } from './tools/schemas/mg-video-tools';
 import { EDIT_ASSET_TOOL_NAMES, EDIT_ASSET_TOOL_SCHEMAS } from './tools/schemas/edit-asset-tools';
-import { WEB_TOOL_NAMES, WEB_TOOL_SCHEMAS } from './tools/schemas/web-tools';
 import { FONT_TOOL_NAMES, FONT_TOOL_SCHEMAS } from './tools/schemas/font-tools';
 import { SEARCH_TOOL_NAMES, SEARCH_TOOL_SCHEMAS } from './tools/schemas/search-tools';
 import { FOLLOWUP_TOOL_NAMES, FOLLOWUP_TOOL_SCHEMAS } from './tools/schemas/followup-tools';
@@ -94,9 +92,8 @@ export const TOOL_SCHEMAS: AgentToolSchema[] = [
   ...FRAMES_TOOL_SCHEMAS,
   // Local FFmpeg scene detection: report cut points or atomically generate markers and batch cuts.
   ...SCENE_DETECTION_TOOL_SCHEMAS,
-  // AI generation tools from generate-tools.ts: submit_image/video/voice/music/sound.
-  // track_progress also accepts target=transcription for upload-and-transcribe readiness.
-  ...withProgressTargets(GENERATE_TOOL_SCHEMAS),
+  // Synchronous submit_export plus track_progress (transcription / upload / visual-analysis targets).
+  ...withProgressTargets(SUBMIT_EXPORT_TOOL_SCHEMAS),
   // browse_library → edit_item provides unified discovery and application for fx/lut/zoom/transition/sound.
   ...LIBRARY_TOOL_SCHEMAS,
   ...EDIT_ITEM_TOOL_SCHEMAS,
@@ -104,8 +101,8 @@ export const TOOL_SCHEMAS: AgentToolSchema[] = [
   ...EFFECT_TOOL_SCHEMAS,
   // Project design system: manage_design_style list/get/apply/update/clear.
   ...DESIGN_TOOL_SCHEMAS,
-  // Online asset import (download_media / push_asset + search_stock_media; import_url_asset alias)
-  ...STOCK_TOOL_SCHEMAS,
+  // Online asset import by URL (download_media / push_asset; import_url_asset alias)
+  ...URL_IMPORT_TOOL_SCHEMAS,
   // Word-level caption overrides: hide or replace words and force line breaks.
   ...CAPTIONS_TOOL_SCHEMAS,
   // Auto-avoid captions that cover the speaker's face (visual geometry).
@@ -122,8 +119,6 @@ export const TOOL_SCHEMAS: AgentToolSchema[] = [
   ...EXPORT_TOOL_SCHEMAS,
   // Export QA: streams, duration, black/still frames, silence, peaks, and evidence frames around edit points.
   ...EXPORT_QA_TOOL_SCHEMAS,
-  // Social publishing: publish_to_social previews, then uploads a finished render via Upload-Post after user confirmation.
-  ...PUBLISH_TOOL_SCHEMAS,
   // Project templates: manage_template get/list_assets/apply installs a bundled MG and design style set.
   ...TEMPLATE_TOOL_SCHEMAS,
   // Loudness normalization: offline WebAudio analysis → per-clip gain through setItemVolume.
@@ -140,8 +135,6 @@ export const TOOL_SCHEMAS: AgentToolSchema[] = [
   ...MG_VIDEO_TOOL_SCHEMAS,
   // Update/delete library assets: sandbox code/props/name updates and confirm delete impact.
   ...EDIT_ASSET_TOOL_SCHEMAS,
-  // Web scraping: markdown/html/links/screenshot/branding/summary
-  ...WEB_TOOL_SCHEMAS,
   // Font catalog search; generate-tools enforces confirmFontFallback during export.
   ...FONT_TOOL_SCHEMAS,
   // Cross-project full-text search over chats/captions/transcripts (FTS5).
@@ -201,7 +194,7 @@ export const TOOL_SCHEMAS: AgentToolSchema[] = [
     input_schema: {
       type: 'object',
       properties: {
-        query: { type: 'string', description: 'Keyword(s), e.g. "export", "caption", "stock", "shader".' },
+        query: { type: 'string', description: 'Keyword(s), e.g. "export", "caption", "import", "shader".' },
         limit: { type: 'number', description: 'Max activated results (default 8, max 12).' },
       },
       required: ['query'],
@@ -229,12 +222,12 @@ const EXECUTOR_GROUPS: ReadonlyArray<readonly [ReadonlySet<string>, ToolExecutor
   [SCRIPT_TOOL_NAMES, async () => (await import('./tools/script-tools')).execScriptTool],
   [FRAMES_TOOL_NAMES, async () => (await import('./tools/frames-tool')).execFramesTool],
   [SCENE_DETECTION_TOOL_NAMES, async () => (await import('./tools/scene-detection-tools')).execSceneDetectionTool],
-  [GENERATE_TOOL_NAMES, async () => (await import('./tools/generate-tools')).execGenerateTool],
+  [SUBMIT_EXPORT_TOOL_NAMES, async () => (await import('./tools/submit-export-tools')).execSubmitExportTool],
   [LIBRARY_TOOL_NAMES, async () => (await import('./tools/library-tools')).execLibraryTool],
   [EDIT_ITEM_TOOL_NAMES, async () => (await import('./tools/edit-item-tools')).execEditItemTool],
   [EFFECT_TOOL_NAMES, async () => (await import('./tools/effect-tools')).execEffectTool],
   [DESIGN_TOOL_NAMES, async () => (await import('./tools/design-tools')).execDesignTool],
-  [STOCK_TOOL_NAMES, async () => (await import('./tools/stock-tools')).execStockTool],
+  [URL_IMPORT_TOOL_NAMES, async () => (await import('./tools/url-import-tools')).execUrlImportTool],
   [CAPTIONS_TOOL_NAMES, async () => (await import('./tools/captions-tools')).execCaptionsTool],
   [CAPTION_AVOIDANCE_TOOL_NAMES, async () => (await import('./tools/caption-avoidance-tools')).execCaptionAvoidanceTool],
   [PLACE_GRAPHICS_TOOL_NAMES, async () => (await import('./tools/placement-tools')).execPlaceGraphicsTool],
@@ -243,7 +236,6 @@ const EXECUTOR_GROUPS: ReadonlyArray<readonly [ReadonlySet<string>, ToolExecutor
   [REFRAME_TOOL_NAMES, async () => (await import('./tools/reframe-tools')).execReframeTool],
   [EXPORT_TOOL_NAMES, async () => (await import('./tools/export-tools')).execExportTool],
   [EXPORT_QA_TOOL_NAMES, async () => (await import('./tools/export-qa-tools')).execExportQaTool],
-  [PUBLISH_TOOL_NAMES, async () => (await import('./tools/publish-tools')).execPublishTool],
   [TEMPLATE_TOOL_NAMES, async () => (await import('./tools/template-tools')).execTemplateTool],
   [LOUDNESS_TOOL_NAMES, async () => (await import('./tools/loudness-tools')).execLoudnessTool],
   [ISOLATE_VOICE_TOOL_NAMES, async () => (await import('./tools/isolate-voice-tools')).execIsolateVoiceTool],
@@ -254,7 +246,6 @@ const EXECUTOR_GROUPS: ReadonlyArray<readonly [ReadonlySet<string>, ToolExecutor
   [MARKERS_TOOL_NAMES, async () => (await import('./tools/markers-tools')).execMarkersTool],
   [MG_VIDEO_TOOL_NAMES, async () => (await import('./tools/mg-video-tools')).execMgVideoTool],
   [EDIT_ASSET_TOOL_NAMES, async () => (await import('./tools/edit-asset-tools')).execEditAssetTool],
-  [WEB_TOOL_NAMES, async () => (await import('./tools/web-tools')).execWebTool],
   [FONT_TOOL_NAMES, async () => (await import('./tools/font-tools')).execFontTool],
   [SEARCH_TOOL_NAMES, async () => (await import('./tools/search-tools')).execSearchTool],
   [FOLLOWUP_TOOL_NAMES, async () => (await import('./tools/followup-tools')).execFollowupTool],

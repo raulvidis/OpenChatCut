@@ -15,23 +15,12 @@ import deepseekSvg from '../../../assets/vendor-icons/deepseek-color.svg?raw';
 import mistralSvg from '../../../assets/vendor-icons/mistral-color.svg?raw';
 import minimaxSvg from '../../../assets/vendor-icons/minimax-color.svg?raw';
 import stepfunSvg from '../../../assets/vendor-icons/stepfun-color.svg?raw';
-import fishaudioSvg from '../../../assets/vendor-icons/fishaudio.svg?raw';
 import xiaomimimoSvg from '../../../assets/vendor-icons/xiaomimimo.svg?raw';
-import murekaSvg from '../../../assets/vendor-icons/mureka-color.svg?raw';
-import hailuoSvg from '../../../assets/vendor-icons/hailuo-color.svg?raw';
 import elevenlabsSvg from '../../../assets/vendor-icons/elevenlabs.svg?raw';
-import doubaoSvg from '../../../assets/vendor-icons/doubao-color.svg?raw';
-import volcengineSvg from '../../../assets/vendor-icons/volcengine-color.svg?raw';
-import klingSvg from '../../../assets/vendor-icons/kling-color.svg?raw';
 import assemblyaiSvg from '../../../assets/vendor-icons/assemblyai-color.svg?raw';
 import deepgramSvg from '../../../assets/vendor-icons/deepgram.svg?raw';
 import groqSvg from '../../../assets/vendor-icons/groq.svg?raw';
 import cartesiaSvg from '../../../assets/vendor-icons/cartesia-color.svg?raw';
-import firecrawlSvg from '../../../assets/vendor-icons/firecrawl-color.svg?raw';
-import pexelsSvg from '../../../assets/vendor-icons/pexels.svg?raw';
-import pixabaySvg from '../../../assets/vendor-icons/pixabay.svg?raw';
-import unsplashSvg from '../../../assets/vendor-icons/unsplash.svg?raw';
-import freesoundSvg from '../../../assets/vendor-icons/freesound.svg?raw';
 import cloudflareSvg from '../../../assets/vendor-icons/cloudflare.svg?raw';
 import openrouterSvg from '../../../assets/vendor-icons/openrouter.svg?raw';
 import ollamaSvg from '../../../assets/vendor-icons/ollama.svg?raw';
@@ -40,11 +29,10 @@ import visionSvg from '../../../assets/vendor-icons/vision.svg?raw';
 
 export type VendorId =
   | 'llm' | 'anthropic' | 'openai' | 'gemini' | 'kimi' | 'qwen' | 'glm' | 'deepseek' | 'mistral' | 'openrouter' | 'orcarouter' | 'requesty' | 'cheaperinference' | 'runcrate'
-  | 'ollama' | 'lmstudio' | 'xiaomi' | 'minimax' | 'hailuo' | 'elevenlabs' | 'doubao'
-  | 'seedance' | 'kling' | 'mureka' | 'sonilo' | 'pexels' | 'pixabay' | 'unsplash' | 'freesound'
-  | 'assemblyai' | 'deepgram' | 'groq' | 'cartesia' | 'e2b' | 'firecrawl' | 'r2' | 'localdisk' | 'localasr'
-  | 'stepfun' | 'byteplus' | 'inworld' | 'fishaudio' | 'speechify' | 'wavespeed'
-  | 'vision' | 'proxy' | 'atlas' | 'xai' | 'xai-oauth' | 'copilot' | 'ofox' | 'fal' | 'uploadpost' | 'agnes';
+  | 'ollama' | 'lmstudio' | 'xiaomi' | 'minimax' | 'elevenlabs'
+  | 'assemblyai' | 'deepgram' | 'groq' | 'cartesia' | 'e2b' | 'r2' | 'localdisk' | 'localasr'
+  | 'stepfun' | 'byteplus'
+  | 'vision' | 'proxy' | 'xai' | 'xai-oauth' | 'copilot' | 'ofox' | 'agnes';
 
 interface SvgIcon {
   readonly svg: string;
@@ -66,23 +54,12 @@ const SVG_ICONS: Partial<Record<VendorId, SvgIcon>> = {
   mistral: { svg: mistralSvg },
   minimax: { svg: minimaxSvg },
   stepfun: { svg: stepfunSvg },                         // Official StepFun color mark
-  fishaudio: { svg: fishaudioSvg, tint: '#0F9D8B' },    // Official single-color mark + brand teal
   xiaomi: { svg: xiaomimimoSvg, tint: '#FF6900' },      // Official Xiaomi MiMo mark + brand orange
-  mureka: { svg: murekaSvg },                           // Official Mureka gradient mark
-  hailuo: { svg: hailuoSvg },                       // MiniMax Conch Video exclusive logo
   elevenlabs: { svg: elevenlabsSvg, tint: theme.text },
-  doubao: { svg: doubaoSvg },
-  seedance: { svg: volcengineSvg },                 // Seedance = owned by Volcano Engine, using the official logo of Volcano
-  kling: { svg: klingSvg },
   assemblyai: { svg: assemblyaiSvg },
   deepgram: { svg: deepgramSvg },
   groq: { svg: groqSvg, tint: '#F55036' },
   cartesia: { svg: cartesiaSvg },
-  firecrawl: { svg: firecrawlSvg },
-  pexels: { svg: pexelsSvg, tint: '#05A081' },      // simple-icons single color + official green
-  pixabay: { svg: pixabaySvg, tint: '#48A947' },
-  unsplash: { svg: unsplashSvg, tint: theme.text }, // simple-icons single color, ink color according to skin
-  freesound: { svg: freesoundSvg, tint: '#E85D4C' }, // Site pin + brand red and orange
   r2: { svg: cloudflareSvg, tint: '#F6821F' },      // R2 = Cloudflare product, use Cloudflare official logo
   openrouter: { svg: openrouterSvg, tint: '#7624F4' }, // Official OpenRouter mark + primary purple
   ollama: { svg: ollamaSvg, tint: theme.text },        // Official llama mark, adapted for skin contrast
@@ -98,18 +75,11 @@ const MONOGRAMS: Partial<Record<VendorId, { bg: string; mono: string; fg?: strin
   localdisk: { bg: '#5f6b7a', mono: 'HD', fg: '#eef2f7' }, // Local disk (non-vendor, neutral gray)
   localasr: { bg: '#3a7d44', mono: 'ASR', fg: '#eaf5ec' }, // On-device ASR (whisper, non-vendor)
   byteplus: { bg: '#0055FF', mono: 'BP' }, // BytePlus ModelArk, no official SVG vendored yet
-  inworld: { bg: '#7A5CFF', mono: 'IW' }, // Inworld TTS, no official SVG vendored yet
-  speechify: { bg: '#FF6A3D', mono: 'SP' }, // Speechify, no official SVG vendored yet
-  wavespeed: { bg: '#00B8D9', mono: 'WS' }, // WaveSpeed AI, no official SVG vendored yet
-  atlas: { bg: '#147D64', mono: 'AC' }, // Atlas Cloud, neutral monogram keeps the provider list asset-free
-  sonilo: { bg: '#101828', mono: 'SO', fg: '#e8f6f2' }, // Sonilo, no official SVG vendored yet
   ofox: { bg: '#FF6A00', mono: 'OF', fg: '#2b1602' }, // OFox, neutral monogram keeps the provider list asset-free
   xai: { bg: '#101010', mono: 'x', fg: '#f7f7f8' }, // xAI Grok, no official SVG vendored yet
   'xai-oauth': { bg: '#101010', mono: 'x', fg: '#f7f7f8' }, // xAI subscription login, shares the Grok monogram
-  fal: { bg: '#111827', mono: 'F', fg: '#f9fafb' }, // Fal.ai shared gateway
   orcarouter: { bg: '#0F172A', mono: 'OR', fg: '#38BDF8' }, // OrcaRouter gateway, no official SVG vendored yet
   requesty: { bg: '#34363c', mono: 'RQ', fg: '#f7f7f8' }, // Requesty gateway, no official SVG vendored yet
-  uploadpost: { bg: '#4F46E5', mono: 'UP', fg: '#f7f7f8' }, // Upload-Post social publishing, no official SVG vendored yet
   cheaperinference: { bg: '#0B1F17', mono: 'CI', fg: '#34D399' }, // Cheaper Inference gateway, no official SVG vendored yet
   runcrate: { bg: '#111111', mono: 'RC', fg: '#f7f7f8' }, // Runcrate, no official SVG vendored yet
   agnes: { bg: '#6366F1', mono: 'Ag', fg: '#ffffff' },

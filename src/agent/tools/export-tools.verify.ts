@@ -8,7 +8,7 @@ import { docFromTimeline } from '../../persist/projectStore';
 import { subscribeAgentExportSubmissions } from '../../export/agentExportTracking';
 import type { AgentContext } from '../context';
 import { execExportTool, fetchRenderJob, EXPORT_TOOL_NAMES, EXPORT_TOOL_SCHEMAS, __resetExportSessionJobs } from './export-tools';
-import { executeGenerateCommand } from './generate-tool-handlers';
+import { execSubmitExportTool } from './submit-export-tools';
 
 const draft = makeDraft(docFromTimeline({ fps: 30, width: 1920, height: 1080, items: [], selectedId: null, assets: [] }));
 const ctx: AgentContext = { commands: draft.commands, getState: draft.getState, getDoc: draft.getDoc, getCreativeMode: () => null, templates: [], audio: [] };
@@ -200,7 +200,7 @@ try {
     }
     throw new Error(`unexpected fetch: ${target}`);
   }) as typeof fetch;
-  const syncNestedPromise = executeGenerateCommand(
+  const syncNestedPromise = execSubmitExportTool(
     'submit_export',
     { format: 'video', timelineId: 'root' },
     syncNested.ctx,

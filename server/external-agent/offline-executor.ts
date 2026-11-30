@@ -90,10 +90,6 @@ export async function executeOfflineTool(
     ]);
     return browseLocalMediaResult(name, args, { browseLocalMedia });
   }
-  if (name === 'export_jianying_draft') {
-    const { executeOfflineJianyingExport } = await import('./offline-jianying-export.js');
-    return executeOfflineJianyingExport(name, args, ctx);
-  }
   if (name === 'read_agent_artifact') return execAgentRuntimeTool(name, args, ctx);
   if (CORE_DATA_TOOL_NAMES.has(name)) return execCoreDataTool(name, args, ctx);
   if (name === 'manage_timelines') return execTimelineTool(name, args, ctx);

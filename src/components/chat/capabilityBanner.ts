@@ -3,20 +3,15 @@ import { currentCaps } from '../../agent/capabilities';
 import type { Locale } from '../../i18n/locale';
 
 /**
- * Capabilities whose absence blocks common creative tasks (captions,
- * generation). Search/sandbox/web gaps stay silent: they do not block the
- * user-facing workflow this banner exists to unblock.
+ * Capabilities whose absence blocks common creative tasks (captions).
+ * Sandbox gaps stay silent: they do not block the user-facing workflow this
+ * banner exists to unblock.
  */
-const BANNER_CAPS: readonly CapabilityKey[] = ['transcription', 'image', 'voice', 'video', 'music', 'sound'];
+const BANNER_CAPS: readonly CapabilityKey[] = ['transcription'];
 
 /** Chinese source text doubles as the i18n key; the en dictionary maps it. */
 export const CAPABILITY_LABELS: Partial<Record<CapabilityKey, string>> = {
   transcription: 'Transcript',
-  image: 'Image generation',
-  voice: 'Voice',
-  video: 'Video generation',
-  music: 'Music',
-  sound: 'Sound effect generation',
 };
 
 export function missingCreativeCaps(): readonly CapabilityKey[] {

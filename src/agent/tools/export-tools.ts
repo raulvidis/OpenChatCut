@@ -20,7 +20,7 @@ import type { ProjectDoc } from '../../editor/types';
 // Asynchronous rendering job tool
 // --------------------------------------------------------------------------------
 // The standard name for asynchronous export is submit_export(format=video/audio → return renderId).
-// But `submit_export` has been occupied by the synchronous version of the tool (generate-tools.ts). To avoid conflicts with the same name, asynchronous
+// But `submit_export` has been occupied by the synchronous version of the tool (submit-export-tools.ts). To avoid conflicts with the same name, asynchronous
 // The rendering submitter is named submit_render_job. Use track_export for polling.
 // track_export parameters: required=['action']; renderIds (comma separated id/prefix),
 // latest (default is true when renderIds is omitted), onlyActive, timelineId, timeoutSeconds (default is 20, 0=unbounded).

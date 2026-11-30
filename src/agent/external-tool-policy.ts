@@ -7,7 +7,7 @@ const READ_ONLY_TOOL_NAMES = new Set([
   'read_timeline', 'list_templates', 'search_templates', 'list_audio',
   'read_script', 'view_timeline_frames', 'view_asset_frames', 'browse_library',
   'read_captions', 'read_project', 'read_transcript', 'find_transcript',
-  'search_media', 'search_stock_media', 'search_fonts', 'analyze_music', 'inspect_music', 'music_edit_plan', 'music_image_plan',
+  'search_media', 'search_fonts', 'analyze_music', 'inspect_music', 'music_edit_plan', 'music_image_plan',
   'read_agent_artifact', 'browse_local_media',
 ]);
 
@@ -19,7 +19,6 @@ const DRAFT_EDIT_TOOL_NAMES = new Set([
   'manage_markers', 'apply_caption_avoidance', 'place_graphics_in_safe_zone', 'auto_reframe',
   'manage_design_style',
   'import_timeline',
-  'export_jianying_draft',
   // Local-path media import lands assets in the session's pool; the file copy
   // itself is a library write, reviewed in offline-tool-authorization.ts.
   'import_asset', 'import_assets', 'import_folder',
@@ -81,9 +80,6 @@ const SERVER_DIRECT_EDIT_TOOL_NAMES: Record<string, true> = {
   import_asset: true,
   import_assets: true,
   import_folder: true,
-  // Draft export writes into the CapCut/JianYing store through capcut-cli; it
-  // touches no project state, so no draft commit is involved.
-  export_jianying_draft: true,
 };
 
 const SERVER_DIRECT_BROWSER_ACTIONS: Record<string, true> = {

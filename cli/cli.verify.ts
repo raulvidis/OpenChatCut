@@ -11,12 +11,11 @@
 //   * browser-only tools are refused, with a non-zero exit code;
 //   * unknown flags and unknown projects fail loudly instead of silently no-oping.
 import assert from 'node:assert/strict';
-import { execFileSync, spawnSync } from 'node:child_process';
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ffmpegBin } from '../server/media-binaries.ts';
 import { CURRENT_PROJECT_VERSION } from '../shared/project-version.ts';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -478,47 +477,6 @@ try {
     entries.some((entry) => entry !== null && typeof entry === 'object' && 'name' in entry && entry.name === 'occ-tone.wav'),
     'browse_local_media must list the importer-visible files',
   );
-
-  // 20. jianying draft export: image clip → capcut-cli stub → draft path
-  const pngPath = join(importDir, 'occ-frame.png');
-  execFileSync(ffmpegBin(), ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'color=c=black:s=8x8', '-frames:v', '1', pngPath]);
-  const imageImport = occJson<CallJson>([
-    'tools', 'call', 'import_assets', '--args', JSON.stringify({ paths: [pngPath] }),
-    '--project', created.id, '--apply', '--json',
-  ]);
-  const importedImage = imageImport.ops[0]?.result;
-  const imageAssetId = importedImage !== null && typeof importedImage === 'object' && 'imported' in importedImage
-    && Array.isArray(importedImage.imported) && importedImage.imported.length > 0
-    && importedImage.imported[0] !== null && typeof importedImage.imported[0] === 'object'
-    && 'id' in importedImage.imported[0]
-    ? importedImage.imported[0].id
-    : undefined;
-  assert.equal(typeof imageAssetId, 'string', 'the image must land in the pool');
-  occOk([
-    'tools', 'call', 'edit_item',
-    '--args', JSON.stringify({ adds: [{ type: 'image', assetId: imageAssetId }] }),
-    '--project', created.id, '--apply',
-  ]);
-  const stubPath = join(HOME, 'capcut-stub.mjs');
-  const stubDraftPath = join(HOME, 'stubbed-draft');
-  writeFileSync(stubPath, [
-    '#!/usr/bin/env node',
-    'const args = process.argv.slice(2);',
-    `const draftPath = ${JSON.stringify(stubDraftPath)};`,
-    "process.stdout.write(JSON.stringify(args[0] === 'init' ? { ok: true, draft_path: draftPath } : { ok: true }) + '\\n');",
-    '',
-  ].join('\n'));
-  chmodSync(stubPath, 0o755);
-  const draft = occJson<CallJson>(
-    ['export', 'jianying', '--draft-name', 'occ-verify', '--project', created.id, '--json'],
-    { CAPCUT_CLI: stubPath },
-  );
-  const draftResult: unknown = draft.ops[0]?.result;
-  const draftPath = draftResult !== null && typeof draftResult === 'object' && 'draftPath' in draftResult
-    ? draftResult.draftPath
-    : undefined;
-  assert.equal(draftPath, stubDraftPath, 'export jianying must drive the exporter and report its draft');
-  assert.equal(draft.applied, false, 'a draft export stages nothing in the project');
 
   process.stdout.write('occ cli verify: ok\n');
 } finally {

@@ -13,7 +13,7 @@ import { seedDesktopEnv } from './env-seed.ts';
 
 const TOUCHED = [
   'AGENT_IMPORT_ROOTS',
-  'GEMINI_API_KEY',
+  'DEEPGRAM_API_KEY',
   'OPENCHATCUT_DISABLE_HARDWARE_ENCODING',
   'OPENCHATCUT_H264_ENCODER',
   'UPLOAD_MAX_BYTES',
@@ -24,18 +24,18 @@ for (const name of TOUCHED) delete process.env[name];
 try {
   seedDesktopEnv([
     'AGENT_IMPORT_ROOTS=C:\\M1_test',
-    'GEMINI_API_KEY=test-gemini-key',
+    'DEEPGRAM_API_KEY=test-deepgram-key',
     'OPENCHATCUT_H264_ENCODER=libx264',
     'OPENCHATCUT_DISABLE_HARDWARE_ENCODING=1',
     '',
   ].join('\r\n'));
   assert.equal(getKey('AGENT_IMPORT_ROOTS'), 'C:\\M1_test',
     'a CRLF .env.local must still seed keystore keys');
-  assert.equal(getKey('GEMINI_API_KEY'), 'test-gemini-key');
+  assert.equal(getKey('DEEPGRAM_API_KEY'), 'test-deepgram-key');
   assert.equal(process.env.OPENCHATCUT_H264_ENCODER, 'libx264',
     'a process-env setting in .env.local must reach process.env');
   assert.equal(process.env.OPENCHATCUT_DISABLE_HARDWARE_ENCODING, '1');
-  assert.equal(process.env.GEMINI_API_KEY, undefined,
+  assert.equal(process.env.DEEPGRAM_API_KEY, undefined,
     'keystore secrets stay out of process.env, which every child process inherits');
 
   // The file wins over an inherited value, the precedence seedKeystore gives keys;

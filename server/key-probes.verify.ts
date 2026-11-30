@@ -18,24 +18,16 @@ delete process.env.OPENCHATCUT_DATA_DIR;
 process.on('exit', () => rmSync(fixtureHome, { recursive: true, force: true }));
 
 const {
-  PROBES, classifyStatus, makeGetter, minimaxPostCheck, networkMessage, runProbe, runProxyProbe,
+  PROBES, classifyStatus, makeGetter, networkMessage, runProbe, runProxyProbe,
 } = await import('./key-probes.ts');
 
 // 1. One-to-one correspondence with the provider page of settingsSchema (the page key has the same name); the llm page is derived from the preset,
 // Synchronize this list when adding other capability pages.
 const EXPECTED_PAGES = [
   ...LLM_PROVIDER_PRESETS.map((preset) => `llm/${preset.id}`),
-  'image/openai', 'image/gemini', 'image/minimax', 'image/wavespeed', 'image/byteplus', 'image/xai', 'image/agnes',
-  'voice/elevenlabs', 'voice/openai', 'voice/gemini', 'voice/mistral', 'voice/cartesia',
-  'voice/doubao', 'voice/minimax', 'voice/inworld', 'voice/fishaudio', 'voice/speechify',
-  'video/seedance', 'video/kling', 'video/hailuo', 'video/byteplus', 'video/xai', 'video/ofox', 'video/agnes',
-  'music/mureka', 'music/minimax', 'music/atlas', 'music/sonilo',
-  'stock/pexels', 'stock/pixabay', 'stock/unsplash', 'stock/freesound',
   'transcription/assemblyai', 'transcription/openai', 'transcription/mistral',
   'transcription/deepgram', 'transcription/groq', 'transcription/elevenlabs', 'transcription/cartesia',
   'sandbox/e2b',
-  'web/firecrawl',
-  'publish/upload-post',
   'storage/r2', 'storage/local',
 ];
 for (const page of EXPECTED_PAGES) assert.ok(PROBES[page], `probe missing for ${page}`);
@@ -46,7 +38,7 @@ assert.equal(Object.keys(PROBES).length, EXPECTED_PAGES.length, 'PROBES has extr
   const get = makeGetter({ ELEVENLABS_API_KEY: '  k1  ', NOT_A_KEY: 'x', LLM_API_KEY: '   ' });
   assert.equal(get('ELEVENLABS_API_KEY'), 'k1');
   assert.equal(get('LLM_API_KEY'), '');   // Blank override does not take effect; keystore is not seeded and has no value
-  assert.equal(get('MINIMAX_API_KEY'), '');
+  assert.equal(get('DEEPGRAM_API_KEY'), '');
 }
 
 // 3. Status classification: Authentication / Address / Current Limiting / Others, each has a clear conclusion.
@@ -63,12 +55,6 @@ assert.match(classifyStatus(429, '').message, /rate limit/);
   assert.ok(classifyStatus(500, 'x'.repeat(500)).message.length < 200, 'long vendor errors must be truncated');
 }
 
-// 4. MiniMax base_resp:0 = success; non-0 means provider-level failure (HTTP 200 is also considered a failure); non-JSON is released.
-assert.equal(minimaxPostCheck(JSON.stringify({ base_resp: { status_code: 0 } })), null);
-assert.match(minimaxPostCheck(JSON.stringify({ base_resp: { status_code: 1004, status_msg: 'invalid api key' } })) ?? '', /1004.*authentication failed/);
-assert.match(minimaxPostCheck(JSON.stringify({ base_resp: { status_code: 2049 } })) ?? '', /2049/);
-assert.equal(minimaxPostCheck('not json'), null);
-
 // 5. Network layer failure copy: clearly "does not mean Key error", and timeout is worded separately.
 assert.match(networkMessage(new TypeError('fetch failed')), /Network unreachable[\s\S]*does not mean the Key is wrong/);
 assert.match(networkMessage(Object.assign(new Error('The operation was aborted due to timeout'), { name: 'TimeoutError' })), /timed out/);
@@ -78,30 +64,12 @@ assert.match(networkMessage(Object.assign(new Error('The operation was aborted d
   const unknown = await runProbe('nope/vendor', {});
   assert.equal(unknown.ok, false);
   assert.match(unknown.message, /does not support/);
-  const unconfigured = await runProbe('voice/elevenlabs', {});
+  const unconfigured = await runProbe('transcription/elevenlabs', {});
   assert.equal(unconfigured.ok, false);
   assert.match(unconfigured.message, /No API Key entered yet/);
-  // Doubao needs its API key: empty overrides stay unconfigured
-  const half = await runProbe('voice/doubao', { DOUBAO_TTS_API_KEY: ' ' });
+  // Blank overrides stay unconfigured
+  const half = await runProbe('transcription/deepgram', { DEEPGRAM_API_KEY: ' ' });
   assert.match(half.message, /No API Key entered yet/);
-}
-
-// 6b. Doubao connection test sends the configured speaker verbatim.
-{
-  const originalFetch = globalThis.fetch;
-  let speaker = '';
-  globalThis.fetch = async (_input, init) => {
-    const body = JSON.parse(String(init?.body ?? '{}')) as { references?: Array<{ speaker?: string }> };
-    speaker = body.references?.[0]?.speaker ?? '';
-    return Response.json({ audio: 'AA==' });
-  };
-  try {
-    const result = await runProbe('voice/doubao', { DOUBAO_TTS_API_KEY: 'doubao-key', DOUBAO_TTS_VOICE_ID: 'S_5wulnA7i2' });
-    assert.equal(result.ok, true);
-    assert.equal(speaker, 'S_5wulnA7i2', 'probe uses the saved speaker instead of the built-in sample');
-  } finally {
-    globalThis.fetch = originalFetch;
-  }
 }
 
 // 7. Proxy page uses its own connectivity semantics rather than provider/API-key language.
@@ -123,12 +91,10 @@ assert.match(networkMessage(Object.assign(new Error('The operation was aborted d
     return Response.json({ data: [] });
   };
   try {
-    await runProbe('voice/openai', { OPENAI_API_KEY: 'test', IMAGE_BASE_URL: 'https://proxy.example/v1/' });
-    await runProbe('voice/gemini', { GEMINI_API_KEY: 'test', GEMINI_BASE_URL: 'https://proxy.example/v1beta' });
-    await runProbe('voice/mistral', { LLM_MISTRAL_API_KEY: 'test', LLM_MISTRAL_BASE_URL: 'https://proxy.example' });
+    await runProbe('transcription/openai', { OPENAI_API_KEY: 'test', IMAGE_BASE_URL: 'https://proxy.example/v1/' });
+    await runProbe('transcription/mistral', { LLM_MISTRAL_API_KEY: 'test', LLM_MISTRAL_BASE_URL: 'https://proxy.example' });
     assert.deepEqual(urls, [
       'https://proxy.example/v1/models',
-      'https://proxy.example/v1beta/models?pageSize=1',
       'https://proxy.example/v1/models',
     ]);
   } finally {

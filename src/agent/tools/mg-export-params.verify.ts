@@ -12,7 +12,7 @@ import {
   resolveMotionGraphicExportTargets,
   runMotionGraphicExportPlan,
 } from './mg-video-tools';
-import { GENERATE_TOOL_SCHEMAS } from './generate-tools';
+import { SUBMIT_EXPORT_TOOL_SCHEMAS } from './schemas/submit-export-tools';
 
 const instance: TimelineItem = {
   id: 'item_title_1',
@@ -170,7 +170,7 @@ assert.ok(proresProperties);
 assert.ok(proresProperties.filenameMode);
 assert.ok(proresProperties.preferTimelineInstance);
 
-const submitExportSchema = GENERATE_TOOL_SCHEMAS.find((tool) => tool.name === 'submit_export');
+const submitExportSchema = SUBMIT_EXPORT_TOOL_SCHEMAS.find((tool) => tool.name === 'submit_export');
 assert.ok(submitExportSchema);
 const submitExportProperties = submitExportSchema.input_schema.properties;
 assert.ok(submitExportProperties);

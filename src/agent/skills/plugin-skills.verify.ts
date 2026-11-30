@@ -10,14 +10,14 @@ import { parseSkillFrontmatter } from './skill-frontmatter';
 
 const SKILLS_DIR = dirname(fileURLToPath(import.meta.url));  // check lives in the same directory as the skill content
 const EXPECTED = [
-  'ai-cinematic-short-film', 'asset-import', 'batch-montage-variants', 'beat-sync-montage',
+  'asset-import', 'batch-montage-variants', 'beat-sync-montage',
   'create-motion-graphics', 'ecommerce-product-montage', 'explainer-video',
-  'export', 'image-gen', 'known-errors', 'livestream-to-clips', 'long-video-to-shorts',
+  'export', 'known-errors', 'livestream-to-clips', 'long-video-to-shorts',
   'motion-graphic-placement',
-  'multi-clips-to-reels', 'music', 'music-intelligence', 'news-rough-cut',
+  'multi-clips-to-reels', 'music-intelligence', 'news-rough-cut',
   'openchatcut-plugin-basics', 'product-ad-video-script',
   'product-help', 'shader-gen', 'skill-creator', 'storyboard-shot-breakdown', 'talking-head-guide',
-  'transcription', 'verification', 'video-gen', 'video-thumbnail-generator', 'voice',
+  'transcription', 'verification', 'video-thumbnail-generator',
   'widget-forms',
 ];
 
@@ -45,8 +45,8 @@ const block = parseSkillFrontmatter('---\nname: c\ndescription: |\n  Line one\n 
 assert.strictEqual(block.description, 'Line one line two.', '`|` block description is joined and stops at the next key');
 assert.strictEqual(block.body, 'BODY', 'Block description does not swallow the body');
 
-// A known skill loads a real support file (voice/references/voices.md exists on disk).
-const voiceRef = readFileSync(join(SKILLS_DIR, 'voice', 'references', 'voices.md'), 'utf8');
-assert.ok(voiceRef.length > 0, 'references support files are carried over with the skill');
+// A known skill loads a real support file (beat-sync-montage/references/beat-density.md exists on disk).
+const supportRef = readFileSync(join(SKILLS_DIR, 'beat-sync-montage', 'references', 'beat-density.md'), 'utf8');
+assert.ok(supportRef.length > 0, 'references support files are carried over with the skill');
 
 console.log(`plugin-skills.check: ok (${slugs.length} skills / three frontmatter forms / references complete)`);

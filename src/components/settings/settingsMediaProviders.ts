@@ -1,5 +1,4 @@
 import {
-  modelPicker,
   modelText,
   routeSelect,
   secret,
@@ -9,7 +8,6 @@ import {
   type SettingsVendorPage,
 } from './settingsFields';
 
-const MINIMAX_NOTE = 'One MiniMax key covers every capability (image / voice / video / music) — configure once.';
 
 const COMMON_TRANSCRIPTION_FIELDS: readonly SettingsField[] = [
   {
@@ -95,103 +93,6 @@ export const localAsrPage: SettingsVendorPage = {
   noteAction: { label: 'Download / manage local models', route: LOCAL_ASR_SETTINGS_ROUTE },
 };
 
-export const VOICE_SETTINGS_GROUP: SettingsGroup = {
-  key: 'voice',
-  title: 'Voice / TTS',
-  hint: 'submit_voice · Text to voiceover; any one vendor works.',
-  route: routeSelect('PREFERRED_VOICE_VENDOR', [
-    { value: 'elevenlabs', label: 'ElevenLabs' },
-    { value: 'doubao', label: 'Doubao' },
-    { value: 'minimax', label: 'MiniMax' },
-    { value: 'inworld', label: 'Inworld' },
-    { value: 'fishaudio', label: 'Fish Audio' },
-    { value: 'speechify', label: 'Speechify' },
-    { value: 'openai', label: 'OpenAI' },
-    { value: 'gemini', label: 'Google Gemini' },
-    { value: 'mistral', label: 'Mistral Voxtral' },
-    { value: 'cartesia', label: 'Cartesia' },
-  ]),
-  vendors: [
-    {
-      key: 'voice/elevenlabs', vendor: 'elevenlabs', title: 'ElevenLabs',
-      note: 'The key is also used for sound-effect generation (submit_sound).',
-      fields: [
-        secret('ELEVENLABS_API_KEY', 'API Key'),
-        text('ELEVENLABS_BASE_URL', 'Base URL', 'Default https://api.elevenlabs.io'),
-        modelPicker('ELEVENLABS_TTS_MODEL', 'Voice model', 'eleven_multilingual_v2',
-          ['eleven_multilingual_v2', 'eleven_turbo_v2_5', 'eleven_flash_v2_5']),
-        modelText('ELEVENLABS_SOUND_MODEL', 'Sound model', 'eleven_text_to_sound_v2'),
-      ],
-    },
-    {
-      key: 'voice/doubao', vendor: 'doubao', title: 'Doubao TTS · Volcano', fields: [
-        secret('DOUBAO_TTS_API_KEY', 'API Key'),
-        text('DOUBAO_TTS_BASE_URL', 'Base URL', 'Default https://openspeech.bytedance.com'),
-        modelText('DOUBAO_TTS_MODEL', 'Voice model', 'seed-audio-1.0'),
-        modelText('DOUBAO_TTS_VOICE_ID', 'Voice ID (speaker)', 'Chosen in chat',
-          'Paste the voice ID copied from the Volcengine console (for example S_5wulnA7i2). When set, Doubao TTS uses it by default; naming another voice in chat still overrides it.'),
-      ],
-    },
-    {
-      key: 'voice/minimax', vendor: 'minimax', title: 'MiniMax', note: MINIMAX_NOTE, fields: [
-        secret('MINIMAX_API_KEY', 'API Key'),
-        text('MINIMAX_BASE_URL', 'Base URL', 'Default https://api.minimaxi.com'),
-        modelPicker('MINIMAX_TTS_MODEL', 'Voice model', 'speech-2.6-hd',
-          ['speech-2.6-hd', 'speech-2.8-hd', 'speech-2.8-turbo', 'speech-2.6-turbo', 'speech-02-hd', 'speech-02-turbo']),
-      ],
-    },
-    {
-      key: 'voice/inworld', vendor: 'inworld', title: 'Inworld', fields: [
-        secret('INWORLD_TTS_API_KEY', 'API Key'),
-        text('INWORLD_TTS_BASE_URL', 'Base URL', 'Default https://api.inworld.ai'),
-        modelText('INWORLD_TTS_MODEL', 'Voice model', 'inworld-tts-2'),
-      ],
-    },
-    {
-      key: 'voice/fishaudio', vendor: 'fishaudio', title: 'Fish Audio', fields: [
-        secret('FISHAUDIO_TTS_API_KEY', 'API Key'),
-        text('FISHAUDIO_TTS_BASE_URL', 'Base URL', 'Default https://api.fish.audio'),
-        modelText('FISHAUDIO_TTS_MODEL', 'Voice model', 's2.1-pro'),
-      ],
-    },
-    {
-      key: 'voice/speechify', vendor: 'speechify', title: 'Speechify', fields: [
-        secret('SPEECHIFY_TTS_API_KEY', 'API Key'),
-        text('SPEECHIFY_TTS_BASE_URL', 'Base URL', 'Default https://api.sws.speechify.com'),
-        modelPicker('SPEECHIFY_TTS_MODEL', 'Voice model', 'simba-multilingual',
-          ['simba-multilingual', 'simba-english', 'simba-3.2']),
-      ],
-    },
-    {
-      key: 'voice/openai', vendor: 'openai', title: 'OpenAI', fields: [
-        secret('OPENAI_API_KEY', 'API Key'),
-        text('IMAGE_BASE_URL', 'Base URL', 'Default https://api.openai.com'),
-        modelText('OPENAI_TTS_MODEL', 'Voice model', 'gpt-4o-mini-tts'),
-      ],
-    },
-    {
-      key: 'voice/gemini', vendor: 'gemini', title: 'Google Gemini', fields: [
-        secret('GEMINI_API_KEY', 'API Key'),
-        text('GEMINI_BASE_URL', 'Base URL', 'Default https://generativelanguage.googleapis.com'),
-        modelText('GEMINI_TTS_MODEL', 'Voice model', 'gemini-2.5-flash-preview-tts'),
-      ],
-    },
-    {
-      key: 'voice/mistral', vendor: 'mistral', title: 'Mistral Voxtral', fields: [
-        secret('LLM_MISTRAL_API_KEY', 'API Key'),
-        text('LLM_MISTRAL_BASE_URL', 'Base URL', 'Default https://api.mistral.ai/v1'),
-        modelText('MISTRAL_TTS_MODEL', 'Voice model', 'voxtral-mini-tts-2603'),
-      ],
-    },
-    {
-      key: 'voice/cartesia', vendor: 'cartesia', title: 'Cartesia', fields: [
-        secret('CARTESIA_API_KEY', 'API Key'),
-        modelText('CARTESIA_TTS_MODEL', 'Voice model', 'sonic-3'),
-      ],
-    },
-  ],
-};
-
 export const TRANSCRIPTION_SETTINGS_GROUP: SettingsGroup = {
   key: 'transcription',
   title: 'Transcription / Script Editing',
@@ -240,31 +141,12 @@ export const TRANSCRIPTION_SETTINGS_GROUP: SettingsGroup = {
 };
 
 export const ROUTE_NEEDS: Record<string, readonly (readonly string[])[]> = {
-  fal: [['FAL_KEY']],
-  'gpt-image-2': [['IMAGE_API_KEY'], ['OPENAI_API_KEY']],
-  'nano-banana': [['GEMINI_API_KEY']],
-  'image-01': [['MINIMAX_API_KEY']],
-  'grok-imagine': [['LLM_XAI_OAUTH_API_KEY'], ['LLM_XAI_API_KEY']],
-  'agnes-image': [['AGNES_IMAGE_API_KEY']],
-  'agnes-video': [['AGNES_VIDEO_API_KEY']],
-  'grok-imagine-video': [['LLM_XAI_OAUTH_API_KEY'], ['LLM_XAI_API_KEY']],
-  ofox: [['LLM_OFOX_API_KEY']],
-  elevenlabs: [['ELEVENLABS_API_KEY']],
-  doubao: [['DOUBAO_TTS_API_KEY']],
-  minimax: [['MINIMAX_API_KEY']],
   openai: [['OPENAI_API_KEY']],
-  gemini: [['GEMINI_API_KEY']],
   mistral: [['LLM_MISTRAL_API_KEY']],
+  elevenlabs: [['ELEVENLABS_API_KEY']],
   cartesia: [['CARTESIA_API_KEY']],
   assemblyai: [['ASSEMBLYAI_API_KEY']],
   local: [[]],
   deepgram: [['DEEPGRAM_API_KEY']],
   groq: [['GROQ_API_KEY']],
-  seedance2: [['SEEDANCE_API_KEY']],
-  kling: [['KLING_API_KEY']],
-  hailuo: [['MINIMAX_API_KEY']],
-  'gemini-omni': [['GEMINI_API_KEY']],
-  mureka: [['MUREKA_API_KEY']],
-  atlas: [['ATLASCLOUD_API_KEY']],
-  sonilo: [['SONILO_API_KEY']],
 };

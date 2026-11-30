@@ -50,8 +50,6 @@ The video preview canvas. Shows a live preview of the timeline at the current pl
 Tabs that share one panel group (separate from the AI panel):
 
 - **My Assets** — The user's media pool. Shows uploaded, recorded, imported, and generated media. Users can drag assets from here onto the timeline. The **Upload** button opens local file / folder import.
-  - **Generation progress:** When AI generation tasks (video, image, music, etc.) are in progress, they appear in My Assets with a progress indicator. This is where users can check if a generation is still running or has completed.
-  - **Generation failures:** If a generation fails, My Assets shows a failure status on the asset card. The user can ask the AI to regenerate.
   - **Bins:** Users can create bins/folders to organize assets.
 - **Library** — Built-in presets/effects/assets that can be browsed separately from the user's own assets.
 - **Templates** — Template browser when enabled.

@@ -44,7 +44,6 @@ interface BlankMediaMenuActionsProps {
   onSelectAll: () => void;
   onUpload: () => void;
   onSemanticSearch: () => void;
-  onMobileUpload: () => void;
   onCreateFolder: () => void;
   onViewToggle: () => void;
   onSort: (value: MediaSortKey) => void;
@@ -58,7 +57,6 @@ export function BlankMediaMenuActions(props: BlankMediaMenuActionsProps) {
     <button type="button" disabled={!props.visibleCount} onClick={props.onSelectAll}>{t(props.allVisibleSelected ? 'Deselect all' : 'Select all')}</button>
     <hr />
     <button type="button" onClick={props.onSemanticSearch}>{t('Local semantic search')}</button>
-    <button type="button" onClick={props.onMobileUpload}>{t('Upload from phone')}</button>
     <button type="button" onClick={props.onUpload}>{t('Upload media')}</button>
     <button type="button" onClick={props.onCreateFolder}>{t('New folder')}</button>
     <button type="button" onClick={props.onViewToggle}>{t(props.view === 'grid' ? 'Switch to list view' : 'Switch to grid view')}</button>

@@ -113,20 +113,18 @@ For visual cards:
 For voice cards:
 
 - Use `audioUrl` for the sample file.
-- Prefer the documented sample path such as `/voice-samples/doubao-liuchang.mp3`
-  or a public HTTPS URL. Do not pass localhost sample URLs; MCP host iframes do
+- Use a project media path or a public HTTPS URL. Do not pass localhost sample URLs; MCP host iframes do
   not reliably resolve editor-local media.
 - Keep user-visible descriptions provider-neutral. Describe the voice the same
   way the native OpenChatCut audition UI does: gender / age range / tone / use case,
   such as `Female / young / friendly, general` or `Male / middle-aged / deep, knowledge explainer`.
   Do not show provider names like ElevenLabs or Doubao in option descriptions.
-- Keep the option `id` equal to the provider voice id needed by `submit_voice`.
 
 For native start-scenario cards:
 
 - Use this when the user should choose which OpenChatCut video workflow to start,
   such as talking-head editing, MG animation, long-video-to-shorts,
-  product/app promo, AI short film, or explainer video.
+  product/app promo, or explainer video.
 - Present these as common video needs/scenarios, not as the only possible video
   workflows. The form must also let the user describe a different video need.
 - Use exactly one single-select field with `variant: "scenario"`.
@@ -144,14 +142,13 @@ For native start-scenario cards:
 - Do not provide custom `preview` or `audioUrl`; the backend fills the native
   first-screen preview image.
 - Canonical ids: `talking-head`, `motion-graphics`, `long-video-to-shorts`,
-  `app-promo`, `ai-cinematic-short-film`, `explainer`, plus `__other__` for a
+  `app-promo`, `explainer`, plus `__other__` for a
   free-form video need.
 - Example options:
   `{ "id": "talking-head", "label": "Talking Head Editing" }`,
   `{ "id": "motion-graphics", "label": "Motion Graphics" }`,
   `{ "id": "long-video-to-shorts", "label": "Long Video to Shorts" }`,
   `{ "id": "app-promo", "label": "Product / App Promo" }`,
-  `{ "id": "ai-cinematic-short-film", "label": "AI Short Film" }`,
   `{ "id": "explainer", "label": "Explainer Video" }`,
   `{ "id": "__other__", "label": "Something else" }`.
 
