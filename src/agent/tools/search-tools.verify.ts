@@ -33,13 +33,13 @@ async function main(): Promise<void> {
   assert.ok(calls[0]!.url.includes('/api/project-store/search?q='), 'must hit the search endpoint');
   assert.ok(calls[0]!.url.includes(encodeURIComponent('背景音乐音量')), 'query must be encoded');
   assert.equal(hits[0]!.kind, 'chat');
-  assert.equal(hits[0]!.where, '工程 p-1 第 3 条消息', 'chat ref must map to a message position');
-  assert.equal(hits[1]!.where, '工程 p-2 的字幕');
+  assert.equal(hits[0]!.where, 'Project p-1 message #3', 'chat ref must map to a message position');
+  assert.equal(hits[1]!.where, 'Project p-2 captions');
   assert.ok(hits[0]!.score >= hits[1]!.score, 'scores must descend');
 
   // ── project scoping + limit ──
   installFetch(() => ({ hits: [] }));
-  await execSearchTool('search_content', { query: '转场', projectId: 'p-9', limit: 5 });
+  await execSearchTool('search_content', { query: 'Transitions', projectId: 'p-9', limit: 5 });
   assert.ok(calls[0]!.url.includes('project=p-9'), 'projectId must be appended');
   assert.ok(calls[0]!.url.includes('limit=5'), 'limit must be appended');
 
@@ -53,7 +53,7 @@ async function main(): Promise<void> {
   (globalThis as Record<string, unknown>).fetch = async () => {
     throw new Error('network down');
   };
-  const failed = await execSearchTool('search_content', { query: '字幕' });
+  const failed = await execSearchTool('search_content', { query: 'Captions' });
   assert.equal((failed as { error: string }).error, 'network down');
 
   console.log('✓ search_content tool verify: URL/hits/errors all passed');

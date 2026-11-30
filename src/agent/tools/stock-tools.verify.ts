@@ -81,12 +81,12 @@ try {
 
   const pushed = await execStockTool('push_asset', {
     filePath: 'https://cdn.example.test/fallback/private%2F%E6%B5%B7%E6%8A%A5%2001.png?token=secret',
-    name: '宣传图显示名',
+    name: 'Promo image display name',
   }, context) as { succeeded: number; results: Array<{ assetId: string }> };
   assert.equal(pushed.succeeded, 1);
   const pushedAsset = draft.getDoc().assets.find((asset) => asset.id === pushed.results[0]?.assetId);
   assert.equal(pushedAsset?.sourceFilename, '海报 01.png', 'remote fallback keeps only the decoded URL basename');
-  assert.equal(pushedAsset?.name, '宣传图显示名');
+  assert.equal(pushedAsset?.name, 'Promo image display name');
   assert.equal(pushedAsset?.originalFilePath, undefined);
 
   // An origin that answers 403 is a failed row: registering it as a remote source used to

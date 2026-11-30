@@ -30,14 +30,14 @@ assert.equal(
   '/Volumes/素材盘',
   'granting the same root is idempotent',
 );
-assert.throws(() => appendAgentImportRoot('', '/Volumes/素材,盘'), /逗号/);
+assert.throws(() => appendAgentImportRoot('', '/Volumes/素材,盘'), /commas/);
 
 const blocked: AgentPathImportResult = {
   imported: [], unsupportedFiles: [], duplicateCount: 0,
   errors: [{
     path: '/Volumes/素材盘',
     code: 'IMPORT_ROOTS_NOT_CONFIGURED',
-    error: '尚未添加本地素材目录',
+    error: 'No local media folders added yet',
   }],
 };
 const imported: AgentPathImportResult = {

@@ -24,13 +24,13 @@ const isolatedSeed = Object.fromEntries(KEY_NAMES.map((name) => [name, '']));
   assert.deepEqual(legacy, [
     ['LLM_GEMINI_API_KEY', 'k'],
     ['LLM_GEMINI_BASE_URL', 'https://relay.example'],
-  ], '纯遗留元组迁给当前厂商');
+  ], 'pure legacy tuple migrates to the current vendor');
   // The mine that has been stepped on on site: The user has been assigned gemini exclusive key, and then moving to legacy base will quietly redirect the request to the old transit
   assert.deepEqual(mk({
     LLM_PROVIDER: 'gemini', LLM_GEMINI_API_KEY: 'own-key',
     LLM_API_KEY: 'k', LLM_BASE_URL: 'https://relay.example', LLM_BASE_URL_FORMAT: 'ai-sdk-prefix',
-  }), [], '厂商已有专属配置 → 迁移整体跳过(base 落预设)');
-  assert.deepEqual(mk({ LLM_PROVIDER: 'minimax' }), [], '无遗留值 → 空计划');
+  }), [], 'vendor already has its own config → migration skipped entirely (base falls back to preset)');
+  assert.deepEqual(mk({ LLM_PROVIDER: 'minimax' }), [], 'no legacy values → empty plan');
 }
 
 // ── mergeEnvText: update in place, preserve comment/blank/unrelated, append new ──

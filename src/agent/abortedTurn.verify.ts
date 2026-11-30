@@ -29,7 +29,7 @@ const text = (role: 'user' | 'assistant', value: string): LLMMessage => ({
 // ── Interrupted midway: The last call has no result ──
 {
   const conv = [
-    text('user', '删两段'),
+    text('user', 'Delete two clips'),
     call('t1', 'remove_item'), result('t1', 'remove_item'),
     call('t2', 'remove_item'), // The user clicked stop here
   ];
@@ -39,7 +39,7 @@ const text = (role: 'user' | 'assistant', value: string): LLMMessage => ({
 // ── Multiple calls are made concurrently in one round, only some of them come back ──
 {
   const conv: LLMMessage[] = [
-    text('user', '看看这几段'),
+    text('user', 'Take a look at these clips'),
     {
       role: 'assistant',
       content: [
@@ -53,14 +53,14 @@ const text = (role: 'user' | 'assistant', value: string): LLMMessage => ({
   assert.deepEqual(unresolvedToolCalls(conv), [
     { toolCallId: 'a', toolName: 'read_timeline' },
     { toolCallId: 'c', toolName: 'detect_beats' },
-  ], '没回来的两个都要补收尾,顺序按发出顺序');
+  ], 'both missing ones must get closing results, in the order they were sent');
 }
 
 // ── The result is also counted in later messages (immediate proximity is not required) ──
 {
   const conv = [
     call('t1', 'x'),
-    text('assistant', '稍等'),
+    text('assistant', 'One moment'),
     result('t1', 'x'),
   ];
   assert.deepEqual(unresolvedToolCalls(conv), []);
@@ -70,8 +70,8 @@ const text = (role: 'user' | 'assistant', value: string): LLMMessage => ({
 {
   const history = [text('user', 'go')];
   const completed = completeAbortedTurn(history, [call('t9', 'submit_image')]);
-  assert.equal(completed.length, 3, '模型已经返回的消息必须保留');
-  assert.deepEqual(unresolvedToolCalls(completed), [], '补完之后会话可以继续往下发');
+  assert.equal(completed.length, 3, 'messages the model already returned must be kept');
+  assert.deepEqual(unresolvedToolCalls(completed), [], 'after backfilling, the conversation can continue');
 }
 
-console.log('abortedTurn.verify: ok (无悬空/单个悬空/并发部分回来/跨消息匹配/补完清零)');
+console.log('abortedTurn.verify: ok (no dangling/single dangling/concurrent partial return/cross-message matching/backfill clears)');

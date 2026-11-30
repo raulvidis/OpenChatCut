@@ -68,20 +68,20 @@ assert.equal(llmOperationPath('runcrate'), '/chat/completions');
   assert.equal(llmProviderForRequest(), 'anthropic');
   assert.equal(llmProviderForRequest(reqFor('')), 'anthropic');
   assert.equal(normalizeLlmProvider('retired-provider'), 'anthropic', 'settings fallback stays compatible');
-  assert.deepEqual(llmHeaders(reqFor('gemini')), { 'x-goog-api-key': 'gk-1' }, 'gemini 原生协议注入 x-goog-api-key');
-  assert.deepEqual(llmHeaders(reqFor('minimax')), { authorization: 'Bearer mk-1' }, 'openai-compatible 厂商 Bearer');
+  assert.deepEqual(llmHeaders(reqFor('gemini')), { 'x-goog-api-key': 'gk-1' }, 'gemini native protocol injects x-goog-api-key');
+  assert.deepEqual(llmHeaders(reqFor('minimax')), { authorization: 'Bearer mk-1' }, 'openai-compatible vendor Bearer');
   assert.deepEqual(llmHeaders(reqFor('orcarouter')), { authorization: 'Bearer ork-1' },
-    'OrcaRouter 使用独立厂商 Key 和 OpenAI-compatible Bearer');
+    'OrcaRouter uses its own vendor Key and OpenAI-compatible Bearer');
   assert.deepEqual(llmHeaders(reqFor('requesty')), { authorization: 'Bearer rqsty-1' },
     'Requesty uses its own provider key as an OpenAI-compatible Bearer');
   assert.deepEqual(llmHeaders(reqFor('cheaperinference')), { authorization: 'Bearer ci_live_1' },
     'Cheaper Inference uses its own provider key as an OpenAI-compatible Bearer');
   assert.deepEqual(llmHeaders(reqFor('runcrate')), { authorization: 'Bearer rc-1' },
     'Runcrate uses its own provider key as an OpenAI-compatible Bearer');
-  assert.deepEqual(llmHeaders(reqFor('anthropic')), { 'x-api-key': 'ak-1', 'anthropic-version': '2023-06-01' }, 'anthropic x-api-key(经遗留迁移)');
-  assert.deepEqual(llmHeaders(reqFor('xai-oauth')), {}, 'xAI OAuth 不回退到可能失效的持久化 token');
-  assert.match(llmErrorMessage(401, reqFor('gemini')), /Gemini.*设置.*API Key/, '认证错误给设置入口');
-  assert.match(llmErrorMessage(429, reqFor('openai')), /额度不足.*稍后重试/, '限流错误给额度提示');
+  assert.deepEqual(llmHeaders(reqFor('anthropic')), { 'x-api-key': 'ak-1', 'anthropic-version': '2023-06-01' }, 'anthropic x-api-key (via legacy migration)');
+  assert.deepEqual(llmHeaders(reqFor('xai-oauth')), {}, 'xAI OAuth does not fall back to a possibly stale persisted token');
+  assert.match(llmErrorMessage(401, reqFor('gemini')), /Gemini.*API Key.*Settings/, 'auth errors point to the settings entry');
+  assert.match(llmErrorMessage(429, reqFor('openai')), /quota exhausted.*try again later/, 'rate-limit errors give a quota hint');
 }
 
 const switched = expandLlmProviderPatch(new Map([['LLM_PROVIDER', 'openai']]), 'anthropic');

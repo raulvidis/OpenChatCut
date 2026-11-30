@@ -76,16 +76,16 @@ function sourceFrameAt(xml: string, name: string, frame: number, fps: number): Q
     ],
   };
   const xml = timelineToFcpxml(state, { title: 'Check\u0000\uFFFE Project' });
-  assert.ok(xml.trim().startsWith('<?xml'), 'XML 声明开头');
-  assert.ok(xml.trim().endsWith('</fcpxml>'), 'fcpxml 收尾');
-  assert.equal((xml.match(/<fcpxml /g) ?? []).length, 1, '单根元素');
+  assert.ok(xml.trim().startsWith('<?xml'), 'Starts with XML declaration');
+  assert.ok(xml.trim().endsWith('</fcpxml>'), 'fcpxml closing');
+  assert.equal((xml.match(/<fcpxml /g) ?? []).length, 1, 'Single root element');
   for (const tag of ['<resources>', '<library>', '<sequence', '<spine>']) {
-    assert.ok(xml.includes(tag), `缺少 ${tag}`);
+    assert.ok(xml.includes(tag), `Missing ${tag}`);
   }
   assert.ok(xml.includes('frameDuration="1/30s"'), 'fps 30 → frameDuration 1/30s');
-  assert.ok(xml.includes('Title &amp; &lt;Intro&gt;'), '名字要转义');
-  assert.ok(!xml.includes('Title & <Intro>'), '未转义原文不得泄漏');
-  assert.ok(!/undefined|NaN/.test(xml), '输出不得含 undefined/NaN');
+  assert.ok(xml.includes('Title &amp; &lt;Intro&gt;'), 'Names must be escaped');
+  assert.ok(!xml.includes('Title & <Intro>'), 'Unescaped original must not leak');
+  assert.ok(!/undefined|NaN/.test(xml), 'Output must not contain undefined/NaN');
   const invalidXmlChar = [...xml].find((char) => {
     const codePoint = char.codePointAt(0)!;
     return !(codePoint === 0x09 || codePoint === 0x0a || codePoint === 0x0d
@@ -96,10 +96,10 @@ function sourceFrameAt(xml: string, name: string, frame: number, fps: number): Q
   assert.equal(invalidXmlChar, undefined,
     'FCPXML sink emits only XML 1.0-legal characters in attributes and comments');
   // MG no media → placeholder gap;audio → asset-clip
-  assert.equal(clipsOf(xml).length, 1, '仅音频出 asset-clip');
-  assert.equal((xml.match(/<gap name="MG:/g) ?? []).length, 2, '两个 MG 占位 gap');
+  assert.equal(clipsOf(xml).length, 1, 'Only audio produces asset-clip');
+  assert.equal((xml.match(/<gap name="MG:/g) ?? []).length, 2, 'Two MGs as placeholder gaps');
   // Track → lane: video positive, audio negative
-  assert.equal(attr(clipsOf(xml)[0]!, 'lane'), '-1', '音频挂负 lane');
+  assert.equal(attr(clipsOf(xml)[0]!, 'lane'), '-1', 'Audio on negative lane');
   // A gap is a clip_item, not an anchor_item, and has no lane attribute: the
   // placeholder rides in a connected storyline timed from its own start.
   const placeholders = [...xml.matchAll(
@@ -132,15 +132,15 @@ function sourceFrameAt(xml: string, name: string, frame: number, fps: number): Q
     tracks: { A1: { kind: 'audio' } }, trackOrder: ['A1'],
     items: [{
       id: 'vo', track: 'A1', startFrame: 0, durationInFrames: edited, kind: 'audio',
-      name: '配音', src: '/media/uploads/vo.wav', transcript, deletedWordIdx: [1],
+      name: 'Voiceover', src: '/media/uploads/vo.wav', transcript, deletedWordIdx: [1],
     }],
   };
   const clips = clipsOf(timelineToFcpxml(state));
-  assert.equal(clips.length, segs.length, `导出段数须等于播放段数(${segs.length})`);
+  assert.equal(clips.length, segs.length, `Exported segment count must equal played segment count (${segs.length})`);
   segs.forEach((seg, i) => {
-    assert.equal(attr(clips[i]!, 'offset'), `${seg.fromFrame}/30s`, `第 ${i + 1} 段时间线位置`);
-    assert.equal(attr(clips[i]!, 'duration'), `${seg.durFrames}/30s`, `第 ${i + 1} 段时长`);
-    assert.equal(attr(clips[i]!, 'start'), `${seg.srcStartFrame}/30s`, `第 ${i + 1} 段源入点`);
+    assert.equal(attr(clips[i]!, 'offset'), `${seg.fromFrame}/30s`, `Segment ${i + 1} timeline position`);
+    assert.equal(attr(clips[i]!, 'duration'), `${seg.durFrames}/30s`, `Segment ${i + 1} duration`);
+    assert.equal(attr(clips[i]!, 'start'), `${seg.srcStartFrame}/30s`, `Segment ${i + 1} source in-point`);
   });
   // Regression red line: deleted words must not be overwritten by a paragraph (source frames 30–90)
   const covers = clips.some((c) => {
@@ -148,10 +148,10 @@ function sourceFrameAt(xml: string, name: string, frame: number, fps: number): Q
     const d = Number(attr(c, 'duration').split('/')[0]);
     return s < 90 && s + d > 30;
   });
-  assert.ok(!covers, '删掉的口癖不得出现在任何一段里');
+  assert.ok(!covers, 'Deleted filler words must not appear in any segment');
   // The asset duration should cover the farthest source frame actually used (duration after editing 60 < used 120)
   const assetDur = timelineToFcpxml(state).match(/<asset [^>]*duration="([^"]*)"/)?.[1];
-  assert.equal(assetDur, '120/30s', 'asset 时长按真实用到的源区间');
+  assert.equal(assetDur, '120/30s', 'asset duration follows the actually used source range');
 }
 
 // ── The deletion of words in the video file does not change the picture → it is still a single segment (same semantics as the rendering layer) ──
@@ -161,12 +161,12 @@ function sourceFrameAt(xml: string, name: string, frame: number, fps: number): Q
     tracks: { V1: { kind: 'video' } }, trackOrder: ['V1'],
     items: [{
       id: 'cam', track: 'V1', startFrame: 0, durationInFrames: 60, kind: 'video',
-      name: '机位', src: '/media/uploads/cam.mp4',
+      name: 'Camera', src: '/media/uploads/cam.mp4',
       transcript: [{ text: 'a', start: 0, end: 1000 }, { text: 'b', start: 1000, end: 2000 }],
       deletedWordIdx: [0],
     }],
   };
-  assert.equal(clipsOf(timelineToFcpxml(state)).length, 1, 'video 件保持单段连续播放');
+  assert.equal(clipsOf(timelineToFcpxml(state)).length, 1, 'video piece stays a single continuous segment');
 }
 
 // ── Retime: <timeMap> and the clip start share one clock, so the first and last frames sample the right source ──
@@ -214,50 +214,50 @@ function sourceFrameAt(xml: string, name: string, frame: number, fps: number): Q
   assert.equal(
     resolveAssetSrc('/media/uploads/a.mp4', '/Users/me/proj/public/media/uploads'),
     'file:///Users/me/proj/public/media/uploads/a.mp4',
-    'POSIX 绝对路径',
+    'POSIX absolute path',
   );
   assert.equal(
     resolveAssetSrc('/media/uploads/%E9%87%87%E8%AE%BF.mp4', '/Users/me/媒体'),
     'file:///Users/me/%E5%AA%92%E4%BD%93/%E9%87%87%E8%AE%BF.mp4',
-    '中文目录与文件名逐段编码',
+    'Chinese folder and file names encoded per segment',
   );
   assert.equal(
     resolveAssetSrc('/media/uploads/b roll.mov', '/Users/me/clips/'),
     'file:///Users/me/clips/b%20roll.mov',
-    '空格编码 + 目录尾斜杠归一',
+    'Space encoding + trailing slash normalization',
   );
   assert.equal(
     resolveAssetSrc('/media/uploads/a.mp4', 'D:\\Media\\Uploads'),
     'file:///D:/Media/Uploads/a.mp4',
-    'Windows 盘符路径(冒号保持原样)',
+    'Windows drive letter path (colon kept as is)',
   );
   assert.equal(
     resolveAssetSrc('\\\\server\\共享 空间\\旅行.最终版.001.MOV'),
     'file://server/%E5%85%B1%E4%BA%AB%20%E7%A9%BA%E9%97%B4/%E6%97%85%E8%A1%8C.%E6%9C%80%E7%BB%88%E7%89%88.001.MOV',
-    'Windows UNC 路径保留主机并逐段编码',
+    'Windows UNC path keeps host and encodes per segment',
   );
   assert.equal(
     resolveAssetSrc('https://cdn.example.com/a.mp4', '/Users/me/clips'),
     'https://cdn.example.com/a.mp4',
-    '远程地址原样透传,不谎报本地路径',
+    'Remote URLs pass through unchanged, not misreported as local paths',
   );
   assert.equal(
     resolveAssetSrc('/media/uploads/a.mp4'),
     'file:///media/uploads/a.mp4',
-    '无 mediaDir 时退回原路径(导出仍可出,素材离线)',
+    'Without mediaDir falls back to original path (export still works, media offline)',
   );
 
   const state: TimelineState = {
     fps: 30, width: 1920, height: 1080, selectedId: null,
     tracks: { A1: { kind: 'audio' } }, trackOrder: ['A1'],
-    items: [{ id: 'a', track: 'A1', startFrame: 0, durationInFrames: 30, kind: 'audio', name: '音', src: '/media/uploads/采访.wav' }],
+    items: [{ id: 'a', track: 'A1', startFrame: 0, durationInFrames: 30, kind: 'audio', name: 'A', src: '/media/uploads/采访.wav' }],
   };
   const xml = timelineToFcpxml(state, { mediaDir: '/Users/me/clips' });
-  assert.ok(xml.includes('src="file:///Users/me/clips/'), '导出串到 asset 的 src 上');
-  assert.ok(xml.includes('name="采访.wav"'), 'asset 名字用可读的解码后文件名');
+  assert.ok(xml.includes('src="file:///Users/me/clips/'), 'Export string reaches asset src');
+  assert.ok(xml.includes('name="采访.wav"'), 'asset name uses the readable decoded file name');
   const assetOpen = xml.match(/<asset(?=[\s>])[^>]*>/)?.[0] ?? '';
-  assert.ok(!/\ssrc=/.test(assetOpen), 'FCPXML 1.10 asset 不再使用旧版 src 属性');
-  assert.ok(xml.includes('<media-rep kind="original-media"'), '旧工程以内部分片作为 original-media 回退');
+  assert.ok(!/\ssrc=/.test(assetOpen), 'FCPXML 1.10 asset no longer uses the legacy src attribute');
+  assert.ok(xml.includes('<media-rep kind="original-media"'), 'Old projects fall back to internal chunks as original-media');
 }
 
 // ── Issue #27: preserve immutable original-media identity beside the internal working copy ──
@@ -267,21 +267,21 @@ function sourceFrameAt(xml: string, name: string, frame: number, fps: number): Q
   const originalFilePath = '/Users/me/旅行/旅行.最终版.001.MOV';
   const item = {
     id: 'clip-1', track: 'V1', startFrame: 0, durationInFrames: 30, kind: 'video' as const,
-    name: '用户改过的显示名', src: internalSrc, sourceFilename, originalFilePath,
+    name: 'User-renamed display name', src: internalSrc, sourceFilename, originalFilePath,
   };
   const state: TimelineState = {
     fps: 30, width: 1920, height: 1080, selectedId: null,
     tracks: { V1: { kind: 'video' } }, trackOrder: ['V1'],
     items: [item],
     assets: [{
-      id: 'asset-1', name: '另一个显示名', kind: 'video', src: internalSrc,
+      id: 'asset-1', name: 'Another display name', kind: 'video', src: internalSrc,
       durationInFrames: 30, sourceFilename, originalFilePath,
     }],
   };
   const xml = timelineToFcpxml(state, { mediaDir: '/Users/me/.openchatcut/media' });
   const assetOpen = xml.match(/<asset(?=[\s>])[^>]*>/)?.[0] ?? '';
-  assert.ok(!/\ssrc=/.test(assetOpen), 'asset 地址只能存在于 media-rep');
-  assert.ok(assetOpen.includes('name="旅行.最终版.001.MOV"'), '可编辑显示名不得覆盖原始文件名');
+  assert.ok(!/\ssrc=/.test(assetOpen), 'asset URL may only exist in media-rep');
+  assert.ok(assetOpen.includes('name="旅行.最终版.001.MOV"'), 'Editable display name must not override the original file name');
   assert.ok(xml.includes('kind="original-media" src="file:///Users/me/%E6%97%85%E8%A1%8C/%E6%97%85%E8%A1%8C.%E6%9C%80%E7%BB%88%E7%89%88.001.MOV"'));
   assert.ok(xml.includes('kind="proxy-media" src="file:///Users/me/.openchatcut/media/8e45fd6f-8da8-4d6a-8a4f-339d6a8fd747.mp4"'));
   // FCPXML 1.9+ declares <!ELEMENT media-rep (bookmark?)> with src #REQUIRED.
@@ -294,7 +294,7 @@ function sourceFrameAt(xml: string, name: string, frame: number, fps: number): Q
     originalFilePath,
     'percent-encoded Chinese src decodes back to the exact original path',
   );
-  assert.equal((xml.match(/suggestedFilename="旅行\.最终版\.001"/g) ?? []).length, 2, '原片与代理建议文件名共用去除最终扩展名的原始 stem');
+  assert.equal((xml.match(/suggestedFilename="旅行\.最终版\.001"/g) ?? []).length, 2, 'Original and proxy suggested file names share the original stem without the final extension');
 
   const encodedSeparatorXml = timelineToFcpxml({
     ...state,
@@ -308,20 +308,20 @@ function sourceFrameAt(xml: string, name: string, frame: number, fps: number): Q
   assert.ok(!encodedSeparatorXml.includes('suggestedFilename="旅行.最终版.001"'));
 
   const withoutPool = timelineToFcpxml({ ...state, assets: undefined }, { mediaDir: '/Users/me/.openchatcut/media' });
-  assert.ok(withoutPool.includes('kind="original-media" src="file:///Users/me/%E6%97%85%E8%A1%8C/'), '移除池素材后回退时间线来源元数据');
+  assert.ok(withoutPool.includes('kind="original-media" src="file:///Users/me/%E6%97%85%E8%A1%8C/'), 'Falls back to timeline source metadata after removing pool media');
 
   const windowsXml = timelineToFcpxml({
     ...state,
     assets: [{ ...state.assets![0]!, originalFilePath: 'D:\\媒体\\旅行.最终版.001.MOV' }],
   }, { mediaDir: 'D:\\OpenChatCut\\media' });
-  assert.ok(windowsXml.includes('src="file:///D:/%E5%AA%92%E4%BD%93/%E6%97%85%E8%A1%8C.%E6%9C%80%E7%BB%88%E7%89%88.001.MOV"'), 'Windows 原片路径合法编码');
+  assert.ok(windowsXml.includes('src="file:///D:/%E5%AA%92%E4%BD%93/%E6%97%85%E8%A1%8C.%E6%9C%80%E7%BB%88%E7%89%88.001.MOV"'), 'Windows original media path validly encoded');
 
   const uncXml = timelineToFcpxml({
     ...state,
     assets: [{ ...state.assets![0]!, originalFilePath: '\\\\server\\共享 空间\\旅行.最终版.001.MOV' }],
   }, { mediaDir: '\\\\server\\OpenChatCut\\media' });
-  assert.ok(uncXml.includes('kind="original-media" src="file://server/%E5%85%B1%E4%BA%AB%20%E7%A9%BA%E9%97%B4/%E6%97%85%E8%A1%8C.%E6%9C%80%E7%BB%88%E7%89%88.001.MOV"'), 'UNC 原片路径合法编码');
-  assert.ok(uncXml.includes('kind="proxy-media" src="file://server/OpenChatCut/media/8e45fd6f-8da8-4d6a-8a4f-339d6a8fd747.mp4"'), 'UNC 代理路径合法编码');
+  assert.ok(uncXml.includes('kind="original-media" src="file://server/%E5%85%B1%E4%BA%AB%20%E7%A9%BA%E9%97%B4/%E6%97%85%E8%A1%8C.%E6%9C%80%E7%BB%88%E7%89%88.001.MOV"'), 'UNC original media path validly encoded');
+  assert.ok(uncXml.includes('kind="proxy-media" src="file://server/OpenChatCut/media/8e45fd6f-8da8-4d6a-8a4f-339d6a8fd747.mp4"'), 'UNC proxy path validly encoded');
 }
 
 // ── Issue #27: src is an RFC 3986 file URL (what Final Cut Pro writes) that decodes to the exact disk path ──
@@ -609,9 +609,9 @@ function sourceFrameAt(xml: string, name: string, frame: number, fps: number): Q
     items: [{ id: 'a', track: 'A1', startFrame: 0, durationInFrames: 30, kind: 'audio', name: 'a', src: '/media/uploads/a.mp3' }],
   };
   const resolveXml = timelineToFcpxml(state, { nleFormat: 'fcp_xml_resolve' });
-  assert.ok(resolveXml.includes('colorSpace="1-1-1 (Rec. 709)"'), 'Resolve 变体带 Rec.709');
-  assert.ok(resolveXml.includes('<event name="OpenChatCut Export (Resolve)">'), 'Resolve 事件名');
-  assert.ok(!timelineToFcpxml(state).includes('colorSpace'), '默认变体不带 colorSpace');
+  assert.ok(resolveXml.includes('colorSpace="1-1-1 (Rec. 709)"'), 'Resolve variant includes Rec.709');
+  assert.ok(resolveXml.includes('<event name="OpenChatCut Export (Resolve)">'), 'Resolve event name');
+  assert.ok(!timelineToFcpxml(state).includes('colorSpace'), 'Default variant has no colorSpace');
 }
 
-console.log('fcpxml.verify: ok (结构/转义/lane/分段/原始与代理媒体/FCPXML 1.10 DTD/src 编码/引用素材原片/起始时间码/Resolve 变体)');
+console.log('fcpxml.verify: ok (structure/escaping/lane/segments/original and proxy media/FCPXML 1.10 DTD/src encoding/referenced original media/start timecode/Resolve variant)');

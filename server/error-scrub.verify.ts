@@ -29,7 +29,7 @@ import { clientErrorMessage, scrubInternalPaths } from './error-scrub.ts';
 {
   // Messages without paths must pass through untouched — these are the ones
   // the editor shows to the user verbatim.
-  const plain = '共享工程库只读，修改未同步';
+  const plain = 'Shared project library is read-only; changes were not synced';
   assert.equal(scrubInternalPaths(plain), plain, 'path-free messages are unchanged');
   assert.equal(clientErrorMessage(new Error(plain)), plain, 'clientErrorMessage unwraps Error');
   assert.equal(clientErrorMessage('raw string'), 'raw string', 'non-Error values are stringified');

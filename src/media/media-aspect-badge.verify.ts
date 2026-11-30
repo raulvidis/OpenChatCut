@@ -27,17 +27,17 @@ const cssSource = readFileSync(new URL('../index.css', import.meta.url), 'utf8')
 assert.match(
   cardSource,
   /const aspectLabel = mediaRatioLabel\(asset\.width, asset\.height\);[\s\S]*?className="cc-asset-ratio"/,
-  '素材卡片应根据自身宽高渲染比例角标',
+  'Asset cards should render an aspect-ratio badge from their own width and height',
 );
 assert.match(
   cssSource,
   /\.cc-asset-ratio\s*\{[^}]*position:\s*absolute;[^}]*left:\s*4px;[^}]*bottom:\s*4px;/s,
-  '素材比例应固定在缩略图左下角',
+  'The asset aspect ratio should be pinned to the bottom-left of the thumbnail',
 );
 assert.match(
   cssSource,
   /\.cc-media-grid\.list[\s\S]*?\.cc-asset-ratio[\s\S]*?display:\s*none;/,
-  '列表模式应隐藏缩略图比例角标',
+  'List mode should hide the thumbnail aspect-ratio badge',
 );
 
 console.log('media-aspect-badge.verify: valid visual media ratios render at thumbnail bottom-left');

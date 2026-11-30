@@ -1,7 +1,7 @@
 // Runnable contract check: `npx tsx src/agent/highlight-tool.check.ts`.
-// 覆盖智能切片(长转短)的确定性内核:N 段高光→N 条竖屏序列、裁到高光帧区间、
-// 校验词帧一致、切点落在词边界且不改任何词的文本/时间,以及对不可信 LLM
-// 输出(越界/重叠)的校验。LLM 用 stub 喂 canned JSON,绝不联网。
+// Covers the deterministic core of smart clipping (long-to-short): N highlights -> N portrait sequences, trimmed to the highlight frame ranges,
+// checks word/frame consistency, cut points on word boundaries without changing any word's text/timing, and validation of untrusted LLM
+// output (out of range/overlapping). The LLM is stubbed with canned JSON, never hits the network.
 import assert from 'node:assert';
 import { makeDraft } from '../../editor/store';
 import type { TimelineState } from '../../editor/types';
@@ -25,9 +25,9 @@ const words: TranscriptWord[] = [
 const state: TimelineState = {
   fps: 30, width: 1920, height: 1080, selectedId: null,
   items: [
-    { id: 'talk', track: 'V1', startFrame: 0, durationInFrames: 105, name: '口播', kind: 'video', src: '/talk.mp4', transcript: words },
-    { id: 'ov', track: 'V2', startFrame: 60, durationInFrames: 30, name: '覆盖MG', kind: 'motion-graphic', code: '' },
-    { id: 'far', track: 'V2', startFrame: 200, durationInFrames: 30, name: '远处MG', kind: 'motion-graphic', code: '' },
+    { id: 'talk', track: 'V1', startFrame: 0, durationInFrames: 105, name: 'Voiceover', kind: 'video', src: '/talk.mp4', transcript: words },
+    { id: 'ov', track: 'V2', startFrame: 60, durationInFrames: 30, name: 'Overlapping MG', kind: 'motion-graphic', code: '' },
+    { id: 'far', track: 'V2', startFrame: 200, durationInFrames: 30, name: 'Distant MG', kind: 'motion-graphic', code: '' },
   ],
 };
 
@@ -35,82 +35,82 @@ const draft = makeDraft(docFromTimeline(state));
 const ctx: AgentContext = { commands: draft.commands, getState: draft.getState, getDoc: draft.getDoc, getCreativeMode: () => null, templates: [], audio: [] };
 const originalActiveId = draft.getDoc().activeTimelineId;
 
-// ── 1) validateHighlights 直测:越界/start>end/重叠都拒绝 ────────────────────
-assert.strictEqual(validateHighlights({ nope: true }, 8, 5).length, 0, '非数组 → 空');
+// ── 1) validateHighlights directly: out of range/start>end/overlap all rejected ────────────────────
+assert.strictEqual(validateHighlights({ nope: true }, 8, 5).length, 0, 'non-array -> empty');
 assert.strictEqual(
   validateHighlights([{ startWordIndex: -1, endWordIndex: 2 }, { startWordIndex: 5, endWordIndex: 99 }, { startWordIndex: 3, endWordIndex: 1 }], 8, 5).length,
-  0, '越界与 start>end 全被丢弃',
+  0, 'out-of-range and start>end all dropped',
 );
 const overlap = validateHighlights([{ startWordIndex: 0, endWordIndex: 3, title: 'a' }, { startWordIndex: 2, endWordIndex: 5, title: 'b' }], 8, 5);
-assert.strictEqual(overlap.length, 1, '重叠段去重后只剩一条');
-assert.deepStrictEqual([overlap[0].startWordIndex, overlap[0].endWordIndex], [0, 3], '保留先出现的区间');
+assert.strictEqual(overlap.length, 1, 'overlapping segments deduplicated to one');
+assert.deepStrictEqual([overlap[0].startWordIndex, overlap[0].endWordIndex], [0, 3], 'keeps the earlier range');
 assert.strictEqual(
   validateHighlights([{ startWordIndex: 0, endWordIndex: 0 }, { startWordIndex: 1, endWordIndex: 1 }, { startWordIndex: 2, endWordIndex: 2 }], 8, 2).length,
-  2, 'max 上限生效',
+  2, 'max limit applies',
 );
 
-// ── 2) 端到端(stub LLM):canned JSON 含一条越界项,应被拒绝而非崩溃 ──────────
+// ── 2) End to end (stub LLM): canned JSON includes one out-of-range entry, which should be rejected rather than crash ──────────
 setHighlightSelector(async () => [
-  { startWordIndex: 0, endWordIndex: 1, title: '开场' },
-  { startWordIndex: 0, endWordIndex: 99, title: '越界', reason: 'bad' }, // out-of-range → dropped, not a crash
-  { startWordIndex: 2, endWordIndex: 6, title: '最精彩', reason: '高信息密度' },
+  { startWordIndex: 0, endWordIndex: 1, title: 'Opening' },
+  { startWordIndex: 0, endWordIndex: 99, title: 'Out of range', reason: 'bad' }, // out-of-range → dropped, not a crash
+  { startWordIndex: 2, endWordIndex: 6, title: 'Best part', reason: 'High information density' },
 ]);
 
 const res = await execHighlightTool('find_highlights', { count: 5, ratio: '9:16' }, ctx) as {
   ok: boolean; count: number; shorts: { timelineId: string; title: string; startFrame: number; endFrame: number; ratio: string }[];
 };
-assert.strictEqual(res.ok, true, '工具成功返回');
-assert.strictEqual(res.shorts.length, 2, '3 条候选里越界的被剔除 → 2 条短视频');
+assert.strictEqual(res.ok, true, 'tool returned success');
+assert.strictEqual(res.shorts.length, 2, 'out-of-range among 3 candidates removed -> 2 shorts');
 assert.strictEqual(res.count, 2);
 
-// 排序后:[0,1]=开场,[2,6]=最精彩
-assert.deepStrictEqual(res.shorts.map((s) => s.title), ['开场', '最精彩']);
+// After sorting: [0,1]=opening, [2,6]=best part
+assert.deepStrictEqual(res.shorts.map((s) => s.title), ['Opening', 'Best part']);
 const hot = res.shorts[1];
-assert.deepStrictEqual([hot.startFrame, hot.endFrame, hot.ratio], [30, 90, '9:16'], '高光帧区间来自词边界 ms×fps');
+assert.deepStrictEqual([hot.startFrame, hot.endFrame, hot.ratio], [30, 90, '9:16'], 'highlight frame range comes from word boundaries ms×fps');
 
 const doc = draft.getDoc();
-assert.strictEqual(doc.activeTimelineId, originalActiveId, 'activate:false → 结束后视图回到原序列');
-assert.strictEqual(doc.timelines.length, 3, '原序列 + 2 条短视频');
+assert.strictEqual(doc.activeTimelineId, originalActiveId, 'activate:false -> view returns to the original sequence afterwards');
+assert.strictEqual(doc.timelines.length, 3, 'original sequence + 2 shorts');
 
-// 每条短视频都是 9:16 重定位后的画布(cover)
+// Every short is a 9:16 reframed canvas (cover)
 for (const s of res.shorts) {
   const tl = doc.timelines.find((t) => t.id === s.timelineId)!;
-  assert.deepStrictEqual([tl.width, tl.height, tl.fit], [1080, 1920, 'cover'], `${s.title} 是竖屏 9:16 cover`);
+  assert.deepStrictEqual([tl.width, tl.height, tl.fit], [1080, 1920, 'cover'], `${s.title} is portrait 9:16 cover`);
 }
 
-// ── 3) 富样本(最精彩 [2,6]):裁剪只留高光段并保持词帧一致 ────────────────
+// ── 3) Rich sample (best part [2,6]): trimming keeps only the highlight and keeps word/frame consistency ────────────────
 const short = doc.timelines.find((t) => t.id === hot.timelineId)!;
 const talk = short.items.find((it) => it.id === 'talk')!;
 
-// 切点落在词边界,保留词的文本/时间戳一字未改;外侧词由 deletedWordIdx 标记。
-assert.strictEqual(talk.transcript!.length, 8, '转写词一条不删(仅标记删除),词↔帧仍成对');
-assert.deepStrictEqual([...(talk.deletedWordIdx ?? [])].sort((a, b) => a - b), [0, 1, 7], '高光外的词(0,1,7)被标记删除');
-assert.strictEqual(talk.transcript![2].text, 'this', '保留词文本未改');
-assert.strictEqual(talk.transcript![2].start, 1000, '保留词起点 ms 未改');
-assert.strictEqual(talk.transcript![6].end, 3000, '保留词终点 ms 未改');
-assert.deepStrictEqual(talk.transcript!.map((w) => w.text), words.map((w) => w.text), '任何词的文本都没被改写');
-// 高光段被平移到 0,时长 = 帧区间跨度
-assert.strictEqual(talk.startFrame, 0, '高光段起播帧对齐到 0');
-assert.strictEqual(talk.durationInFrames, 60, 'clip 时长 = spanEnd-spanStart = 90-30');
+// Cut points fall on word boundaries; kept words' text/timestamps are untouched; outside words are marked by deletedWordIdx.
+assert.strictEqual(talk.transcript!.length, 8, 'no transcript words removed (only marked deleted), word<->frame still paired');
+assert.deepStrictEqual([...(talk.deletedWordIdx ?? [])].sort((a, b) => a - b), [0, 1, 7], 'words outside the highlight (0,1,7) marked deleted');
+assert.strictEqual(talk.transcript![2].text, 'this', 'kept word text unchanged');
+assert.strictEqual(talk.transcript![2].start, 1000, 'kept word start ms unchanged');
+assert.strictEqual(talk.transcript![6].end, 3000, 'kept word end ms unchanged');
+assert.deepStrictEqual(talk.transcript!.map((w) => w.text), words.map((w) => w.text), 'no word\'s text was rewritten');
+// The highlight is shifted to 0, duration = frame range span
+assert.strictEqual(talk.startFrame, 0, 'highlight start frame aligned to 0');
+assert.strictEqual(talk.durationInFrames, 60, 'clip duration = spanEnd-spanStart = 90-30');
 
-// 其余 clip:交叠的 MG 被裁并平移;完全在区间外的 MG 被删
+// Other clips: overlapping MG is trimmed and shifted; MG entirely outside the range is deleted
 const ov = short.items.find((it) => it.id === 'ov')!;
-assert.deepStrictEqual([ov.startFrame, ov.durationInFrames], [30, 30], '交叠 MG 裁到区间内并平移 -spanStart');
-assert.strictEqual(short.items.find((it) => it.id === 'far'), undefined, '区间外 MG 被删除');
-assert.strictEqual(short.items.length, 2, '短视频只剩高光跨度内的 clip');
+assert.deepStrictEqual([ov.startFrame, ov.durationInFrames], [30, 30], 'overlapping MG trimmed into range and shifted by -spanStart');
+assert.strictEqual(short.items.find((it) => it.id === 'far'), undefined, 'MG outside range deleted');
+assert.strictEqual(short.items.length, 2, 'short keeps only clips within the highlight span');
 
-// [0,1] 那条短视频:两条 MG 都在区间外 → 只剩口播
+// The [0,1] short: both MGs are outside the range -> only the talking clip remains
 const opening = doc.timelines.find((t) => t.id === res.shorts[0].timelineId)!;
-assert.strictEqual(opening.items.length, 1, '开场短视频只剩口播 clip');
-assert.strictEqual(opening.items[0].durationInFrames, 30, '开场时长 = 前两词跨度');
+assert.strictEqual(opening.items.length, 1, 'opening short keeps only the talking clip');
+assert.strictEqual(opening.items[0].durationInFrames, 30, 'opening duration = span of first two words');
 
-// ── 4) 无转写 → 明确报错,不崩溃、不建序列 ──────────────────────────────────
+// ── 4) No transcript -> clear error, no crash, no sequences created ──────────────────────────────────
 const bareState: TimelineState = { fps: 30, width: 1920, height: 1080, selectedId: null, items: [{ id: 'v', track: 'V1', startFrame: 0, durationInFrames: 90, name: 'v', kind: 'video', src: '/v.mp4' }] };
 const bare = makeDraft(docFromTimeline(bareState));
 const bareCtx: AgentContext = { commands: bare.commands, getState: bare.getState, getDoc: bare.getDoc, getCreativeMode: () => null, templates: [], audio: [] };
 const err = await execHighlightTool('find_highlights', { count: 3 }, bareCtx) as { error?: string };
-assert.ok(err.error && /转写/.test(err.error), '无转写返回清晰错误');
-assert.strictEqual(bare.getDoc().timelines.length, 1, '错误路径不新建任何序列');
+assert.ok(err.error && /transcri/i.test(err.error), 'no transcript returns a clear error');
+assert.strictEqual(bare.getDoc().timelines.length, 1, 'error path creates no sequences');
 
-setHighlightSelector(null); // 还原真 LLM 路径
+setHighlightSelector(null); // Restore the real LLM path
 console.log('highlight-tool.check: ok');

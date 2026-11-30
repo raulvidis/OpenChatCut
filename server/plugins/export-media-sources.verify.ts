@@ -192,7 +192,7 @@ try {
   // ── End to end: ffmpeg-tagged clips export on their own timecode; untagged media stays at 0s ──
   {
     const uploads = join(root, 'e2e-uploads');
-    const card = join(root, '素材 Card #2');
+    const card = join(root, 'Media Card #2');
     await Promise.all([uploads, card].map((directory) => mkdir(directory, { recursive: true })));
     const make = async (name: string, fps: string, tail: string[]) => {
       const file = join(card, name);

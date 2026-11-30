@@ -191,7 +191,7 @@ try {
     },
   );
   assert.match(String(resumed.at(-1)?.content), /completed successfully/, 'assistant text is kept when a carried tool failure closes');
-  assert.doesNotMatch(String(resumed.at(-1)?.content), /couldn't complete the requested operation|有工具调用失败/, 'no failure-report template is injected');
+  assert.doesNotMatch(String(resumed.at(-1)?.content), /couldn't complete the requested operation|tool call\(s\) failed/, 'no failure-report template is injected');
   assert.equal(followupFailures.hasUnresolved, false, 'terminal failure reporting closes the carried failure');
   assert.match(
     resumedEvents
@@ -347,13 +347,13 @@ try {
   assert.equal(failureSubmissions[0]?.success, false);
   assert.match(String(result.at(-2)?.content), /success=false/);
   assert.match(String(result.at(-1)?.content), /Updated the volume successfully/, 'assistant text is kept after a tool failure');
-  assert.doesNotMatch(String(result.at(-1)?.content), /couldn't complete the requested operation|有工具调用失败/, 'no failure-report template is injected; the model replies freely');
+  assert.doesNotMatch(String(result.at(-1)?.content), /couldn't complete the requested operation|tool call\(s\) failed/, 'no failure-report template is injected; the model replies freely');
   const displayed = failureEvents
     .filter((event): event is Extract<AgentEvent, { type: 'text-delta' }> => event.type === 'text-delta')
     .map((event) => event.delta)
     .join('');
   assert.match(displayed, /Updated the volume successfully/, 'model text must stream even when a tool failed');
-  assert.doesNotMatch(displayed, /couldn't complete the requested operation|有工具调用失败/);
+  assert.doesNotMatch(displayed, /couldn't complete the requested operation|tool call\(s\) failed/);
 } finally {
   globalThis.fetch = originalFetch;
 }
@@ -394,8 +394,8 @@ try {
     },
   );
   assert.match(String(rejected.at(-1)?.content), /completed successfully/, 'assistant text is kept after a rejected tool');
-  assert.doesNotMatch(String(rejected.at(-1)?.content), /couldn't complete the requested operation|有工具调用失败/, 'no failure-report template is injected');
-  assert.doesNotMatch(JSON.stringify(rejected), /couldn't complete the requested operation|有工具调用失败/);
+  assert.doesNotMatch(String(rejected.at(-1)?.content), /couldn't complete the requested operation|tool call\(s\) failed/, 'no failure-report template is injected');
+  assert.doesNotMatch(JSON.stringify(rejected), /couldn't complete the requested operation|tool call\(s\) failed/);
   assert.match(
     rejectedEvents
       .filter((event): event is Extract<AgentEvent, { type: 'text-delta' }> => event.type === 'text-delta')

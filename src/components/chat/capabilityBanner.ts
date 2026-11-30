@@ -11,12 +11,12 @@ const BANNER_CAPS: readonly CapabilityKey[] = ['transcription', 'image', 'voice'
 
 /** Chinese source text doubles as the i18n key; the en dictionary maps it. */
 export const CAPABILITY_LABELS: Partial<Record<CapabilityKey, string>> = {
-  transcription: '转写',
-  image: '图片生成',
-  voice: '语音合成',
-  video: '视频生成',
-  music: '音乐生成',
-  sound: '音效生成',
+  transcription: 'Transcript',
+  image: 'Image generation',
+  voice: 'Voice',
+  video: 'Video generation',
+  music: 'Music',
+  sound: 'Sound effect generation',
 };
 
 export function missingCreativeCaps(): readonly CapabilityKey[] {
@@ -25,7 +25,5 @@ export function missingCreativeCaps(): readonly CapabilityKey[] {
 }
 
 export function formatCapabilityNames(names: readonly string[], locale: Locale): string {
-  return locale === 'zh'
-    ? names.join('、')
-    : new Intl.ListFormat(locale, { style: 'long', type: 'conjunction' }).format(names);
+  return new Intl.ListFormat(locale, { style: 'long', type: 'conjunction' }).format(names);
 }

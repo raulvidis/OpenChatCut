@@ -173,10 +173,10 @@ function mobilePage(locale: MobilePageLocale): string {
       waiting: 'รออัปโหลด', sent: 'ส่งแล้ว', failed: 'อัปโหลดไม่สำเร็จ', interrupted: 'เครือข่ายขาด',
     },
     zh: {
-      pageTitle: '手机传素材', title: '发送素材到 OpenChatCut',
-      hint: '选择手机里的视频、图片或音频。电脑和手机需连接同一局域网。',
-      choose: '选择素材', multiple: '支持多选，页面保持打开直到全部完成',
-      waiting: '等待上传', sent: '已发送', failed: '上传失败', interrupted: '网络中断',
+      pageTitle: 'Upload from phone', title: 'Send media to OpenChatCut',
+      hint: 'Choose videos, images or audio on your phone. The computer and phone must be on the same local network.',
+      choose: 'Choose media', multiple: 'Multiple selection supported; keep this page open until all uploads finish',
+      waiting: 'Waiting to upload', sent: 'Sent', failed: 'Upload failed', interrupted: 'Network interrupted',
     },
     ko: {
       pageTitle: '휴대폰에서 업로드', title: 'OpenChatCut으로 미디어 보내기',

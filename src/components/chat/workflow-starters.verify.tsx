@@ -52,7 +52,7 @@ try {
   assert.equal(hasPendingComposerAttachment(false, 1), true, 'one pending attachment must close the submit gate');
   assert.equal(shouldSubmitComposerOnKeyDown('Enter', false, false), false, 'Enter must not submit while the gate is closed');
   pendingComposerMarkup = renderToStaticMarkup(createElement(ChatComposer, {
-    value: '请处理这个附件',
+    value: 'Please process this attachment',
     onChange: () => undefined,
     onSubmit: () => undefined,
     onStop: () => undefined,
@@ -88,7 +88,7 @@ assert.match(pickerMarkup, /长视频转短视频/);
 assert.match(pickerMarkup, /技能创作器/);
 assert.match(pickerMarkup, /新闻智能粗剪/);
 assert.match(pickerMarkup, /直播智能切片/);
-assert.match(pendingComposerMarkup, /请等待附件导入完成。/, 'pending attachment reason should be visible');
+assert.match(pendingComposerMarkup, /Wait for attachment imports to finish\./, 'pending attachment reason should be visible');
 assert.match(pendingComposerMarkup, /aria-describedby="cc-chat-composer-import-status"/, 'textarea should describe its pending gate');
 const pendingSubmitButton = pendingComposerMarkup.match(/<button[^>]*class="cc-chat-send-btn"[^>]*>/)?.[0];
 assert.ok(pendingSubmitButton, 'pending composer should render the submit button');

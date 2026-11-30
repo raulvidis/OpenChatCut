@@ -8,8 +8,8 @@ export const FONT_TOOL_SCHEMAS: AgentToolSchema[] = [
       '+ locally bundled Chinese foundry faces, source:"bundled"). Use when export reports unsupported',
       'fonts or when picking fontFamily for motion-graphic items / captions. Returns canonical family',
       'names to use verbatim. Substring-matches family AND native-name aliases',
-      '(case/punctuation-insensitive) — e.g. "inter", "playfair", "noto sc", "思源黑体", "得意黑",',
-      '"抖音美好体". loadable=false means catalogued only; prefer a loadable alternative or',
+      '(case/punctuation-insensitive) — e.g. "inter", "playfair", "noto sc", "Source Han Sans", "Smiley Sans",',
+      '"Douyin Sans". loadable=false means catalogued only; prefer a loadable alternative or',
       'confirmFontFallback on export.',
     ].join(' '),
     input_schema: {

@@ -16,50 +16,50 @@ const item = (patch: Partial<TimelineItem>): TimelineItem => ({
 } as TimelineItem);
 
 // ── volumeAtFrame: no keyframe to fall back to static volume; with keyframe to overwrite the static value and interpolate by frame ──
-assert.equal(volumeAtFrame({}, 10), 1, '无 volume 字段默认 1');
-assert.equal(volumeAtFrame({ volume: 0.4 }, 10), 0.4, '无关键帧回退 item.volume');
+assert.equal(volumeAtFrame({}, 10), 1, 'No volume field defaults to 1');
+assert.equal(volumeAtFrame({ volume: 0.4 }, 10), 0.4, 'No keyframes falls back to item.volume');
 const ducked = { volume: 0.3, keyframes: { volume: [{ frame: 0, value: 1 }, { frame: 10, value: 0.2 }] } };
-assert.equal(volumeAtFrame(ducked, 0), 1, '关键帧覆盖静态音量');
-assert.ok(near(volumeAtFrame(ducked, 5), 0.6), '线性插值中点');
-assert.equal(volumeAtFrame(ducked, 999), 0.2, '越过末帧保持末值');
-assert.equal(volumeAtFrame(ducked, -5), 1, '首帧之前保持首值');
+assert.equal(volumeAtFrame(ducked, 0), 1, 'Keyframes override static volume');
+assert.ok(near(volumeAtFrame(ducked, 5), 0.6), 'Linear interpolation midpoint');
+assert.equal(volumeAtFrame(ducked, 999), 0.2, 'Past the last frame holds the last value');
+assert.equal(volumeAtFrame(ducked, -5), 1, 'Before the first frame holds the first value');
 
 // ── Clamp: overshoot Bezier can sample >2 between inbound keyframes, and must be clamped back to 0..2 ──
 const shoot = { keyframes: { volume: [{ frame: 0, value: 0, easing: [0.3, 3, 0.7, 3] as [number, number, number, number] }, { frame: 10, value: 2 }] } };
 const rawMid = sampleKeyframes(shoot.keyframes.volume, 5);
-assert.ok(rawMid > 2, `构造的 overshoot 中点应 >2(实际 ${rawMid.toFixed(3)})`);
-assert.equal(volumeAtFrame(shoot, 5), 2, 'overshoot 钳到 2');
+assert.ok(rawMid > 2, `Constructed overshoot midpoint should be >2 (actual ${rawMid.toFixed(3)})`);
+assert.equal(volumeAtFrame(shoot, 5), 2, 'overshoot clamped to 2');
 
 // ── split:volume The channel is split with cutting, and the sampling on both sides of the cutting point is consistent with that before cutting frame by frame ──
 const kfs = { volume: [{ frame: 0, value: 1 }, { frame: 40, value: 0.2 }, { frame: 100, value: 1.6 }] };
 const [l, r] = splitItemKeyframes(kfs, 30);
-assert.ok(l?.volume?.length && r?.volume?.length, 'split 两侧都有 volume 通道');
+assert.ok(l?.volume?.length && r?.volume?.length, 'Both sides of split have a volume channel');
 for (let f = 0; f < 120; f++) {
   const orig = sampleKeyframes(kfs.volume, f);
   const post = f < 30 ? sampleKeyframes(l!.volume!, f) : sampleKeyframes(r!.volume!, f - 30);
-  assert.ok(near(orig, post, 1e-9), `帧 ${f} 切前后采样一致`);
+  assert.ok(near(orig, post, 1e-9), `Frame ${f} sampling matches before and after split`);
 }
 
 // ── Registry: volume in KEYFRAME_PROPS; audio/video supported, image not supported; coerce clamp 0..2 ──
-assert.ok(KEYFRAME_PROPS.includes('volume'), 'KEYFRAME_PROPS 含 volume');
+assert.ok(KEYFRAME_PROPS.includes('volume'), 'KEYFRAME_PROPS includes volume');
 const def = getKeyframePropertyDefinition('volume');
 assert.deepEqual([...def.valueRange], [0, 2], 'volume valueRange 0..2');
-assert.equal(def.getBaseValue(item({ volume: 0.7 })), 0.7, 'getBaseValue 读 item.volume');
-assert.ok(supportsKeyframeProperty(item({ kind: 'audio' }), 'volume'), 'audio 支持 volume');
-assert.ok(supportsKeyframeProperty(item({ kind: 'video' }), 'volume'), 'video 支持 volume');
-assert.ok(!supportsKeyframeProperty(item({ kind: 'image' }), 'volume'), 'image 不支持 volume');
-assert.ok(!supportsKeyframeProperty(item({ kind: 'audio' }), 'opacity'), 'audio 仍不支持 opacity');
+assert.equal(def.getBaseValue(item({ volume: 0.7 })), 0.7, 'getBaseValue reads item.volume');
+assert.ok(supportsKeyframeProperty(item({ kind: 'audio' }), 'volume'), 'audio supports volume');
+assert.ok(supportsKeyframeProperty(item({ kind: 'video' }), 'volume'), 'video supports volume');
+assert.ok(!supportsKeyframeProperty(item({ kind: 'image' }), 'volume'), 'image does not support volume');
+assert.ok(!supportsKeyframeProperty(item({ kind: 'audio' }), 'opacity'), 'audio still does not support opacity');
 const opacityDef = getKeyframePropertyDefinition('opacity');
-assert.equal(opacityDef.getBaseValue(item({ kind: 'image', transform: { opacity: 0.45 } })), 0.45, 'opacity 读取静态 transform');
-assert.deepEqual(opacityDef.toTransformPatch?.(0.6), { opacity: 0.6 }, 'opacity 可写回静态 transform');
+assert.equal(opacityDef.getBaseValue(item({ kind: 'image', transform: { opacity: 0.45 } })), 0.45, 'opacity reads static transform');
+assert.deepEqual(opacityDef.toTransformPatch?.(0.6), { opacity: 0.6 }, 'opacity can write back to static transform');
 const radiusDef = getKeyframePropertyDefinition('borderRadius');
-assert.ok(KEYFRAME_PROPS.includes('borderRadius'), 'KEYFRAME_PROPS 含 borderRadius');
-assert.ok(supportsKeyframeProperty(item({ kind: 'image' }), 'borderRadius'), '图片支持圆角');
-assert.ok(!supportsKeyframeProperty(item({ kind: 'text' }), 'borderRadius'), '文字不开放圆角');
-assert.deepEqual(radiusDef.toTransformPatch?.(24), { borderRadius: 24 }, '圆角可写回静态 transform');
-assert.equal(coerceKeyframeValue('borderRadius', 1200), 1000, '圆角关键帧按范围钳制');
-assert.equal(coerceKeyframeValue('volume', 9), 2, 'coerce 上钳 2');
-assert.equal(coerceKeyframeValue('volume', -1), 0, 'coerce 下钳 0');
+assert.ok(KEYFRAME_PROPS.includes('borderRadius'), 'KEYFRAME_PROPS includes borderRadius');
+assert.ok(supportsKeyframeProperty(item({ kind: 'image' }), 'borderRadius'), 'Images support corner radius');
+assert.ok(!supportsKeyframeProperty(item({ kind: 'text' }), 'borderRadius'), 'Text does not expose corner radius');
+assert.deepEqual(radiusDef.toTransformPatch?.(24), { borderRadius: 24 }, 'Corner radius can write back to static transform');
+assert.equal(coerceKeyframeValue('borderRadius', 1200), 1000, 'Corner radius keyframes clamped to range');
+assert.equal(coerceKeyframeValue('volume', 9), 2, 'coerce clamps upper to 2');
+assert.equal(coerceKeyframeValue('volume', -1), 0, 'coerce clamps lower to 0');
 
 // ── reducer:setKeyframe accepts audio+volume; rejects image+volume(state as is) ──
 const base: TimelineState = {
@@ -69,21 +69,21 @@ const base: TimelineState = {
   items: [item({ kind: 'audio' }), item({ id: 'i1', kind: 'image', track: 'a-video-1' })],
 };
 const s1 = reduce(base, { type: 'setKeyframe', id: 'a1', prop: 'volume', frame: 12, value: 0.5 });
-assert.deepEqual(s1.items[0].keyframes?.volume, [{ frame: 12, value: 0.5 }], 'reducer 写入音频 volume 关键帧');
+assert.deepEqual(s1.items[0].keyframes?.volume, [{ frame: 12, value: 0.5 }], 'reducer writes audio volume keyframe');
 const s2 = reduce(base, { type: 'setKeyframe', id: 'i1', prop: 'volume', frame: 12, value: 0.5 });
-assert.equal(s2, base, 'image 上的 volume 关键帧被拒(state 不变)');
+assert.equal(s2, base, 'volume keyframe on image is rejected (state unchanged)');
 const s3 = reduce(s1, { type: 'setKeyframe', id: 'a1', prop: 'volume', frame: 20, value: 7 });
-assert.deepEqual(s3.items[0].keyframes?.volume?.map((k) => k.value), [0.5, 2], 'reducer 写入时按 valueRange 钳制');
+assert.deepEqual(s3.items[0].keyframes?.volume?.map((k) => k.value), [0.5, 2], 'reducer clamps to valueRange on write');
 
 // ── Tool layer: edit_item verification per-prop support and scope ──
 const { validateGenericUpdate } = await import('../agent/tools/edit-item-generic');
 const okAudio = validateGenericUpdate(base, { type: 'update', itemId: 'a1', keyframes: { volume: [{ frame: 0, value: 1.5 }] } });
-assert.ok(!('error' in okAudio && okAudio.error), 'audio+volume 关键帧通过校验');
+assert.ok(!('error' in okAudio && okAudio.error), 'audio+volume keyframe passes validation');
 const badImage = validateGenericUpdate(base, { type: 'update', itemId: 'i1', keyframes: { volume: [{ frame: 0, value: 1 }] } }) as { error?: string };
-assert.match(badImage.error ?? '', /not supported on a image/, 'image+volume 被拒并报 kind');
+assert.match(badImage.error ?? '', /not supported on a image/, 'image+volume rejected with kind reported');
 const badAudioOpacity = validateGenericUpdate(base, { type: 'update', itemId: 'a1', keyframes: { opacity: [{ frame: 0, value: 0.5 }] } }) as { error?: string };
-assert.match(badAudioOpacity.error ?? '', /not supported on a audio/, 'audio+opacity 被拒');
+assert.match(badAudioOpacity.error ?? '', /not supported on a audio/, 'audio+opacity rejected');
 const badRange = validateGenericUpdate(base, { type: 'update', itemId: 'a1', keyframes: { volume: [{ frame: 0, value: 3 }] } }) as { error?: string };
-assert.match(badRange.error ?? '', /0\.\.2/, 'volume>2 被范围校验拒绝');
+assert.match(badRange.error ?? '', /0\.\.2/, 'volume>2 rejected by range validation');
 
 console.log('keyframes.verify: all assertions passed');

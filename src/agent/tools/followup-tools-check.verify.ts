@@ -1,73 +1,73 @@
-// 可运行自检：`npx tsx src/agent/followup-tools.check.ts`
-// ask_followup_questions 的核心是把 fields 序列化成 <widget> 文本，再由 UI 的 parseWidgets 解析成
-// 表单卡。本检验证这条往返：buildFollowupWidget → parseWidgets 字段无损，且 execFollowupTool 的
-// __followup 契约、无选项降级、空 fields 报错都成立。
+// Runnable self-check: `npx tsx src/agent/followup-tools.check.ts`
+// The core of ask_followup_questions is serializing fields into <widget> text, which the UI's parseWidgets parses into
+// a form card. This check verifies that round trip: buildFollowupWidget -> parseWidgets is lossless, and execFollowupTool's
+// __followup contract, no-options fallback, and empty-fields error all hold.
 import assert from 'node:assert';
 import { buildFollowupWidget, execFollowupTool, FOLLOWUP_TOOL_NAMES } from './followup-tools';
 import { parseWidgets, type FormMulti, type FormSingle, type WidgetField } from '../../components/chat/widget-parse';
 import type { AgentContext } from '../context';
 
-const ctx = {} as AgentContext; // followup 不碰编辑器状态
+const ctx = {} as AgentContext; // followup does not touch editor state
 
-// ---- 往返：single + multi 字段经 buildFollowupWidget → parseWidgets 无损 ----
+// ---- Round trip: single + multi fields via buildFollowupWidget -> parseWidgets are lossless ----
 const text = buildFollowupWidget(
   [
-    { id: 'ratio', label: '画幅比例', type: 'single', options: [{ value: '16:9', display: '横屏 16:9' }, { value: '9:16', display: '竖屏 9:16' }], required: true },
-    { id: 'topics', label: '重点内容', type: 'multi', options: [{ value: 'a', display: '生平' }, { value: 'b', display: '作品' }], allowOther: true },
+    { id: 'ratio', label: 'Aspect ratio', type: 'single', options: [{ value: '16:9', display: 'Landscape 16:9' }, { value: '9:16', display: 'Portrait 9:16' }], required: true },
+    { id: 'topics', label: 'Key topics', type: 'multi', options: [{ value: 'a', display: 'Biography' }, { value: 'b', display: 'Works' }], allowOther: true },
   ],
-  '开始前需要确认几件事：',
+  'A few things to confirm before starting:',
 );
 const segs = parseWidgets(text);
-assert.strictEqual(segs.length, 2, '应为 文本 + widget 两段');
-assert.ok(segs[0].type === 'text' && segs[0].text.includes('开始前需要确认'), 'prompt 应作为前置文本段');
-assert.ok(segs[1].type === 'widget', '第二段应是 widget');
+assert.strictEqual(segs.length, 2, 'should be two segments: text + widget');
+assert.ok(segs[0].type === 'text' && segs[0].text.includes('A few things to confirm before starting'), 'prompt should be the leading text segment');
+assert.ok(segs[1].type === 'widget', 'second segment should be the widget');
 const fields = segs[1].type === 'widget' ? segs[1].fields : [];
-assert.strictEqual(fields.length, 2, '应解出 2 个字段');
+assert.strictEqual(fields.length, 2, 'should parse 2 fields');
 const [ratio, topics] = fields as [FormSingle, FormMulti];
 assert.strictEqual(ratio.kind, 'single');
 assert.strictEqual(ratio.id, 'ratio');
-assert.strictEqual(ratio.label, '画幅比例');
-assert.strictEqual(ratio.required, true, 'required 应保留');
-assert.deepStrictEqual(ratio.options, [{ value: '16:9', display: '横屏 16:9' }, { value: '9:16', display: '竖屏 9:16' }]);
+assert.strictEqual(ratio.label, 'Aspect ratio');
+assert.strictEqual(ratio.required, true, 'required should be preserved');
+assert.deepStrictEqual(ratio.options, [{ value: '16:9', display: 'Landscape 16:9' }, { value: '9:16', display: 'Portrait 9:16' }]);
 assert.strictEqual(topics.kind, 'multi');
-assert.strictEqual(topics.allowOther, true, 'allow_other 应保留');
+assert.strictEqual(topics.allowOther, true, 'allow_other should be preserved');
 
-// ---- 无选项字段降级为 prompt 行，不产出 widget 字段 ----
-const freeText = buildFollowupWidget([{ id: 'title', label: '视频标题', type: 'single', options: [] }], '');
+// ---- Fields without options fall back to prompt lines and produce no widget fields ----
+const freeText = buildFollowupWidget([{ id: 'title', label: 'Video title', type: 'single', options: [] }], '');
 const freeSegs = parseWidgets(freeText);
-assert.ok(!freeSegs.some((s) => s.type === 'widget'), '无选项字段不应产出 widget 卡');
-assert.ok(freeSegs.some((s) => s.type === 'text' && s.text.includes('- 视频标题')), '无选项字段应降级为提问行');
+assert.ok(!freeSegs.some((s) => s.type === 'widget'), 'fields without options should not produce a widget card');
+assert.ok(freeSegs.some((s) => s.type === 'text' && s.text.includes('- Video title')), 'fields without options should fall back to question lines');
 
-// ---- 混合：一个带选项 + 一个自由文本 → widget 卡里只含带选项的那个，自由文本进前置文本 ----
+// ---- Mixed: one with options + one free text -> the widget card contains only the one with options; free text goes into the leading text ----
 const mixed = buildFollowupWidget(
   [
-    { id: 'q1', label: '带选项', type: 'single', options: ['x', 'y'] },
-    { id: 'q2', label: '自由输入', type: 'single', options: [] },
+    { id: 'q1', label: 'With options', type: 'single', options: ['x', 'y'] },
+    { id: 'q2', label: 'Free input', type: 'single', options: [] },
   ],
   '',
 );
 const mixedSegs = parseWidgets(mixed);
 const mixedWidget = mixedSegs.find((s) => s.type === 'widget');
-assert.ok(mixedWidget && mixedWidget.type === 'widget' && mixedWidget.fields.length === 1, '带选项字段独立成卡');
-assert.ok(mixedSegs.some((s) => s.type === 'text' && s.text.includes('- 自由输入')), '自由文本字段降级为提问行');
+assert.ok(mixedWidget && mixedWidget.type === 'widget' && mixedWidget.fields.length === 1, 'fields with options get their own card');
+assert.ok(mixedSegs.some((s) => s.type === 'text' && s.text.includes('- Free input')), 'free-text fields fall back to question lines');
 
-// ---- 特殊字符（引号/尖括号/&）经 esc → decodeEntities 无损 ----
+// ---- Special characters (quotes/angle brackets/&) round-trip losslessly via esc -> decodeEntities ----
 const escaped = buildFollowupWidget([{ id: 'q', label: 'A & B <c> "d"', type: 'single', options: [{ value: 'v', display: 'x & y' }] }], '');
 const escFields = (parseWidgets(escaped).find((s) => s.type === 'widget') as { type: 'widget'; fields: WidgetField[] }).fields;
-assert.strictEqual(escFields[0].label, 'A & B <c> "d"', '标签特殊字符应无损往返');
+assert.strictEqual(escFields[0].label, 'A & B <c> "d"', 'label special characters should round-trip losslessly');
 const escOpt = (escFields[0] as FormSingle).options[0] as { display?: string; value?: string };
-assert.strictEqual(escOpt.display ?? escOpt.value, 'x & y', '选项特殊字符应无损往返');
+assert.strictEqual(escOpt.display ?? escOpt.value, 'x & y', 'option special characters should round-trip losslessly');
 
-// ---- execFollowupTool 契约：合法输入返回 __followup，空 fields 报错 ----
+// ---- execFollowupTool contract: valid input returns __followup, empty fields error ----
 assert.ok(FOLLOWUP_TOOL_NAMES.has('ask_followup_questions'));
-const ok = execFollowupTool('ask_followup_questions', { fields: [{ id: 'r', label: '比例', type: 'single', options: ['16:9', '9:16'] }], prompt: '选一个' }, ctx) as { __followup?: string; note?: string };
-assert.ok(typeof ok.__followup === 'string' && ok.__followup.includes('<widget>'), '合法调用应返回 __followup widget 文本');
-assert.ok(typeof ok.note === 'string' && ok.note.length > 0, '应带 note 提示等待作答');
+const ok = execFollowupTool('ask_followup_questions', { fields: [{ id: 'r', label: 'Ratio', type: 'single', options: ['16:9', '9:16'] }], prompt: 'Pick one' }, ctx) as { __followup?: string; note?: string };
+assert.ok(typeof ok.__followup === 'string' && ok.__followup.includes('<widget>'), 'valid call should return __followup widget text');
+assert.ok(typeof ok.note === 'string' && ok.note.length > 0, 'should include a note saying it is waiting for answers');
 const empty = execFollowupTool('ask_followup_questions', { fields: [] }, ctx) as { error?: string };
-assert.ok(empty.error, '空 fields 应报错');
+assert.ok(empty.error, 'empty fields should error');
 const noRenderable = execFollowupTool('ask_followup_questions', { fields: [{ label: '', type: 'single', options: [] }] }, ctx) as { error?: string };
-assert.ok(noRenderable.error, '无可渲染字段应报错');
+assert.ok(noRenderable.error, 'no renderable fields should error');
 const badName = execFollowupTool('nope', { fields: [] }, ctx) as { error?: string };
-assert.ok(badName.error, '未知工具名应报错');
+assert.ok(badName.error, 'unknown tool name should error');
 
-console.log('followup-tools.check.ts ✓ (widget 往返 / 无选项降级 / 特殊字符 / exec 契约)');
+console.log('followup-tools.check.ts ✓ (widget round trip / no-options fallback / special characters / exec contract)');

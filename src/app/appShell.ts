@@ -1,4 +1,3 @@
-import { startUiLocaleSync } from '../i18n/localeSync';
 import { t } from '../i18n/locale';
 import { useCallback, useEffect, useState } from 'react';
 import { applyLiveCaps, applyLiveKeyStatus, applyLiveModels } from '../agent/capabilities';
@@ -116,7 +115,6 @@ export async function syncAgentBackends(isActive: () => boolean): Promise<void> 
         void syncCopilotBackend(isActive, models.COPILOT_MODEL, models.COPILOT_REASONING_EFFORT);
       }
     }
-    startUiLocaleSync(models?.UI_LOCALE);
   }
   // Detached like the Copilot probe: `claude --version` plus `claude auth
   // status` can take seconds, and configured API/Codex models must stay usable
@@ -173,7 +171,7 @@ const projectStartupSource: ProjectStartupSource = {
   list: listProjects,
   hasHistory: hasProjectHistory,
   canSeedDemo: () => kvRemoteMode() === 'local' || projectStoreWriteCredential(),
-  createDemo: async () => createProject(t('示例工程'), await seedDoc()),
+  createDemo: async () => createProject(t('Example project'), await seedDoc()),
 };
 
 export async function loadInitialProjects(

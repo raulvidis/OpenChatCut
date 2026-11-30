@@ -38,7 +38,7 @@ assert.equal(textPlan.text, '你好世界');
 assert.equal(textPlan.startFrame, 30);
 assert.equal(textPlan.durationInFrames, 120);
 
-const solidPlan = validateAuthoredAdd(state, { type: 'solid', color: '#101010', name: '黑底' });
+const solidPlan = validateAuthoredAdd(state, { type: 'solid', color: '#101010', name: 'Black background' });
 assert.equal(solidPlan.plan, 'addSolid');
 assert.equal(solidPlan.color, '#101010');
 

@@ -288,7 +288,7 @@ const streamErrorRun = createRun({
   model: 'test-model',
 });
 const providerFailure = new APICallError({
-  message: 'DeepSeek 认证失败。请在“设置 → Agent 模型”中检查 API Key。',
+  message: 'DeepSeek authentication failed. Check the API Key in "Settings → Agent Model".',
   url: 'https://example.invalid/v1/chat',
   requestBodyValues: {},
   statusCode: 401,

@@ -33,7 +33,7 @@ const widget = buildFollowupWidget([
     options: [
       { id: 'talking-head', label: 'Talking head', description: 'Clean up a presenter clip' },
       { id: 'app-promo', label: 'App promo' },
-      { id: 'custom', label: '其他想法', description: '我来描述' },
+      { id: 'custom', label: '其他想法', description: 'I\'ll describe it' },
     ],
   },
 ], 'One quick check', {

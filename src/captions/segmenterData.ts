@@ -51,7 +51,7 @@ export const CJK_PARTICLES = [
  * Pull words from the previous page and merge them into this page. */
 export const NO_LINE_START = [
   '的', '地', '得', '了', '着', '过', '个', '些', '们', '吗', '呢', '吧', '啊', '呀', '哦', '哇', '嘛',
-  '呐', '下',
+  '呐', 'Down',
   'は', 'が', 'を', 'に', 'で', 'と', 'の', 'へ', 'も', 'や',
   '은', '는', '이', '가', '을', '를', '에', '의', '도', '만',
 ] as const;
@@ -78,7 +78,7 @@ export const PAUSE_SUPPRESSED_CONNECTORS = [
 ] as const;
 
 /** CJK affix: word segmentation - the left word is CJK and the right word hits → cannot be split. */
-export const CJK_WORD_SUFFIXES = ['们', '化', '性', '者', '度', '流', '栈', '后'] as const;
+export const CJK_WORD_SUFFIXES = ['们', '化', '性', '者', '度', '流', '栈', 'after'] as const;
 
 /** CJK interrogative sentence pattern (two regular rules, priority 58 breakpoint). */
 export const QUESTION_TAIL = /(?:有|没有|还有|是|是不是|叫|做|干|看到|看见|找到)(?:什么|啥|谁|哪里|哪儿)$/u;

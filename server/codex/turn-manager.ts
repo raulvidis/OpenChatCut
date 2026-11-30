@@ -99,11 +99,11 @@ function codexErrorNotificationSummary(params: Record<string, unknown>): string 
   const detail = typeof err?.message === 'string' ? err.message.trim().slice(0, ERROR_SUMMARY_LIMIT) : '';
   const reason = typeof err?.codexErrorInfo === 'string' ? err.codexErrorInfo : '';
   if (reason === 'usageLimitExceeded' || /usage limit|quota|credits|billing/i.test(detail)) {
-    const base = 'Codex 调用失败：当前 OpenAI Codex 的使用额度已用尽。请前往 chatgpt.com/codex/settings/usage 查看并充值，或等待配额重置后再试；也可以切换到其他模型（如 DeepSeek）。';
+    const base = 'Codex call failed: your OpenAI Codex usage quota is exhausted. Visit chatgpt.com/codex/settings/usage to check and top up, or wait for the quota to reset and try again; you can also switch to another model (e.g. DeepSeek).';
     return detail ? `${base}\n（${detail}）` : base;
   }
-  if (detail) return `Codex 调用失败：${detail}`;
-  return 'Codex 调用失败。请稍后重试，或在模型下拉里切换到其他模型（如 DeepSeek）。';
+  if (detail) return `Codex call failed: ${detail}`;
+  return 'Codex call failed. Please try again later, or switch to another model (e.g. DeepSeek) in the model dropdown.';
 }
 
 function browserFailureSummary(result: unknown): string {

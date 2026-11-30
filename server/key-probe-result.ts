@@ -46,19 +46,19 @@ export function minimaxPostCheck(bodyText: string): string | null {
     const code = body.base_resp?.status_code ?? 0;
     if (code === 0) return null;
     const msg = body.base_resp?.status_msg ?? '';
-    const hint = code === 1004 ? '（鉴权失败，检查 Key）' : '';
+    const hint = code === 1004 ? '(authentication failed, check the Key)' : '';
     return `MiniMax base_resp ${code}${msg ? ` · ${sanitizeProbeText(msg)}` : ''}${hint}`;
   } catch {
     return null; // Non-JSON 2xx are counted as successful
   }
 }
 
-/** Doubao 音频生成新版接口：HTTP 200 也可能带业务 code，非 0 即失败。 */
+/** Doubao audio generation new API: HTTP 200 may still carry a business code; non-zero means failure. */
 export function doubaoPostCheck(bodyText: string): string | null {
   try {
     const body = JSON.parse(bodyText) as { code?: number; message?: string };
     if (body.code == null || body.code === 0) return null;
-    const hint = body.code === 401 || body.code === 403 ? '（鉴权失败，检查 API Key）' : '';
+    const hint = body.code === 401 || body.code === 403 ? '(authentication failed, check the API Key)' : '';
     return `Doubao ${body.code}${body.message ? ` · ${sanitizeProbeText(body.message)}` : ''}${hint}`;
   } catch {
     return null; // Non-JSON 2xx are counted as successful
@@ -68,13 +68,13 @@ export function doubaoPostCheck(bodyText: string): string | null {
 /** Convert a provider response into a user-facing connectivity conclusion. */
 export function classifyStatus(status: number, bodyText: string): ProbeResult {
   if (status === 401 || status === 403) {
-    return { ok: false, status, message: `鉴权失败（HTTP ${status}）· Key 无效、过期或无此接口权限` };
+    return { ok: false, status, message: `Authentication failed (HTTP ${status}) · Key is invalid, expired, or lacks permission for this endpoint` };
   }
   if (status === 404) {
-    return { ok: false, status, message: '探测端点 404 · Base URL 可能填错（或该服务不认此探测路径）' };
+    return { ok: false, status, message: 'Probe endpoint 404 · the Base URL may be wrong (or the service doesn\'t recognize this probe path)' };
   }
   if (status === 429) {
-    return { ok: true, status, message: '鉴权通过（HTTP 429 限流，说明 Key 有效）' };
+    return { ok: true, status, message: 'Authenticated (HTTP 429 rate limit means the Key is valid)' };
   }
   const detail = sanitizeProbeText(bodyText);
   return { ok: false, status, message: `HTTP ${status}${detail ? ` · ${detail}` : ''}` };
@@ -86,7 +86,7 @@ export function networkMessage(error: unknown): string {
     ? `${error.name}: ${error.message}${error.cause instanceof Error ? `（${error.cause.message}）` : ''}`
     : String(error);
   if (/timeout|abort/i.test(raw)) {
-    return '连接超时 · 服务不可达或网络受限（可能需代理），不代表 Key 错误';
+    return 'Connection timed out · service unreachable or network restricted (may need a proxy); this does not mean the Key is wrong';
   }
-  return `网络不可达 · ${sanitizeProbeText(raw)} · 本机连不上该服务（可能需代理），不代表 Key 错误`;
+  return `Network unreachable · ${sanitizeProbeText(raw)} · this machine cannot reach the service (may need a proxy); this does not mean the Key is wrong`;
 }

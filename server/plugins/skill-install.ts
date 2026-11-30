@@ -189,7 +189,7 @@ export function skillInstallPlugin(): Plugin {
         try {
           const body = await readJson(req);
           const result = await installGitHubSkill(body.repo, body.slug);
-          sendJson(res, 200, { ok: true, ...result, note: '技能已安装到用户技能目录，面板会自动展示。' });
+          sendJson(res, 200, { ok: true, ...result, note: 'Skill installed to the user skills folder; the panel will show it automatically.' });
         } catch (error) {
           const message = error instanceof Error ? error.message : String(error);
           server.config.logger.error(`[api/skills/install] ${message}`);

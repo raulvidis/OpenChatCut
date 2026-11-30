@@ -68,7 +68,7 @@ const ROUTING_GROUPS: readonly RoutingGroup[] = [
     ],
   },
   {
-    requestKeywords: ['transcript', 'script', 'speech', '文字稿', '台词', '口播', '讲稿'],
+    requestKeywords: ['transcript', 'script', 'speech', '转写', '台词', '口播', '讲稿'],
     tools: [
       'read_transcript', 'find_transcript', 'clean_script', 'edit_gap', 'delete_text',
       'manage_transcript', 'read_script', 'apply_script',

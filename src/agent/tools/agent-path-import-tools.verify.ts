@@ -76,7 +76,7 @@ const projectCtx = {
   },
 };
 try {
-  const result = await execAgentPathImportTool('import_asset', { path: '/Volumes/素材盘/A001.mp4' }, projectCtx);
+  const result = await execAgentPathImportTool('import_asset', { path: '/Volumes/MediaDrive/A001.mp4' }, projectCtx);
   assert.equal(result.ok, true, 'desktop import reports ok');
   assert.equal(addedAssets.length, 1, 'the imported asset lands in the pool');
   assert.equal(addedAssets[0]!.name, 'A001.mp4', 'asset name preserved');
@@ -95,7 +95,7 @@ try {
         errors: [{
           path: '/Volumes/素材盘',
           code: 'IMPORT_ROOTS_NOT_CONFIGURED' as const,
-          error: '尚未添加本地素材目录。请在“设置 → 本地素材目录”中添加。',
+          error: 'No local media folder added yet. Add one in "Settings → Local media folders".',
         }],
       };
     },
@@ -104,7 +104,7 @@ try {
 try {
   const result = await execAgentPathImportTool('import_folder', { path: '/Volumes/素材盘' }, projectCtx);
   assert.equal(result.code, 'IMPORT_ROOTS_NOT_CONFIGURED');
-  assert.match(String(result.error), /设置.*本地素材目录/);
+  assert.match(String(result.error), /Settings.*Local media folders/);
   assert.equal('ok' in result, false, 'configuration failure is not a successful tool result');
 } finally {
   delete (globalThis as unknown as { window?: unknown }).window;
@@ -114,13 +114,13 @@ try {
 (globalThis as unknown as { window?: unknown }).window = {
   openChatCutDesktop: {
     async importAgentPaths() {
-      return { imported: [], errors: [], unsupportedFiles: ['说明.md'], duplicateCount: 2 };
+      return { imported: [], errors: [], unsupportedFiles: ['README.md'], duplicateCount: 2 };
     },
   },
 };
 try {
   const result = await execAgentPathImportTool('import_folder', { path: '/Volumes/素材盘' }, projectCtx);
-  assert.deepEqual(result.unsupportedFiles, ['说明.md']);
+  assert.deepEqual(result.unsupportedFiles, ['README.md']);
   assert.equal(result.duplicateCount, 2);
   assert.equal(result.skippedDuplicates, false, 'mixed skipped reasons are not mislabeled');
 } finally {

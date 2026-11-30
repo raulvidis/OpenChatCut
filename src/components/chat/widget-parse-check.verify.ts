@@ -1,5 +1,5 @@
-// 可运行自检：`npx tsx src/components/chat/widget-parse.check.ts`
-// 覆盖 widget 样例 + formatWidgetAnswer 拼答案 + 畸形 widget 的容错。
+// Runnable self-check: `npx tsx src/components/chat/widget-parse.check.ts`
+// Covers widget samples + formatWidgetAnswer answer assembly + tolerance of malformed widgets.
 import assert from 'node:assert';
 import {
   parseWidgets, formatWidgetAnswer,
@@ -18,15 +18,15 @@ const REAL_EXAMPLE = `好的！在开始制作之前，我需要了解几个关�
   </form-visual>
 </widget>`;
 
-// ---- 段落顺序 + 字段解析 ----
+// ---- Section order + field parsing ----
 const segs = parseWidgets(REAL_EXAMPLE);
-assert.strictEqual(segs.length, 2, 'segment 数应为 2（文本 + widget）');
+assert.strictEqual(segs.length, 2, 'segment count should be 2 (text + widget)');
 assert.strictEqual(segs[0].type, 'text');
 assert.ok(segs[0].type === 'text' && segs[0].text.includes('好的！在开始制作之前'));
 assert.strictEqual(segs[1].type, 'widget');
 assert.ok(segs[1].type === 'widget');
 const fields = segs[1].type === 'widget' ? segs[1].fields : [];
-assert.strictEqual(fields.length, 4, '应解出 4 个字段');
+assert.strictEqual(fields.length, 4, 'should parse 4 fields');
 
 const [duration, ratio, content, voiceId] = fields as [
   FormSingle,
@@ -46,7 +46,7 @@ assert.deepStrictEqual(duration.options, [
 ]);
 
 assert.strictEqual(ratio.kind, 'single');
-assert.strictEqual(ratio.allowOther, false, 'allow_other 缺省应为 false');
+assert.strictEqual(ratio.allowOther, false, 'allow_other should default to false');
 assert.deepStrictEqual(ratio.options, [
   { value: '16:9', display: '横屏 16:9' },
   { value: '9:16', display: '竖屏 9:16' },
@@ -92,16 +92,16 @@ assert.strictEqual(
   ['- 视频时长大概多少？：约3分钟', '- 视频画幅比例：横屏 16:9', '- 想重点涵盖哪些内容？（多选）：生平经历、代表诗作赏析', '- 选择一个配音音色：：儒雅逸辰'].join('\n'),
 );
 
-// 未作答的字段应跳过；allow_other 的自由文本应原样作为展示
+// Unanswered fields should be skipped; allow_other free text should be displayed verbatim
 const partial = formatWidgetAnswer(fields, { duration: '自定义两分钟' });
 assert.strictEqual(partial, '- 视频时长大概多少？：自定义两分钟');
 
-// ---- 无 widget 的普通文本：整段原样返回 ----
+// ---- Plain text without a widget: returned whole, unchanged ----
 const plain = parseWidgets('这是一句普通回复，没有表单。');
 assert.strictEqual(plain.length, 1);
 assert.deepStrictEqual(plain[0], { type: 'text', text: '这是一句普通回复，没有表单。' });
 
-// ---- 畸形 widget：解不出字段时剥离标记、不抛错（不可信模型输出不残留标记）----
+// ---- Malformed widget: when no fields parse, strip the markup without throwing (no markup left from untrusted model output) ----
 const malformed = '前面的话<widget><form-single id="x"/></widget>后面的话';
 assert.doesNotThrow(() => parseWidgets(malformed));
 const malformedSegs = parseWidgets(malformed);
@@ -109,7 +109,7 @@ assert.strictEqual(malformedSegs.length, 2);
 assert.deepStrictEqual(malformedSegs[0], { type: 'text', text: '前面的话' });
 assert.deepStrictEqual(malformedSegs[1], { type: 'text', text: '后面的话' });
 
-// ---- 空 widget（无字段）同样被剥离，不残留标记 ----
+// ---- Empty widget (no fields) is stripped too, no markup left ----
 const empty = '<widget></widget>';
 assert.doesNotThrow(() => parseWidgets(empty));
 assert.deepStrictEqual(parseWidgets(empty), []);

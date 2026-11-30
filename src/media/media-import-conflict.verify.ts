@@ -16,15 +16,15 @@ import {
 import { uploadedMediaRelinkPatch } from './mediaAssetRelink';
 import { createImportContentIdentityHooks } from './importContentIdentity';
 
-assert.equal(normalizeMediaName('  旅行封面.PNG  '), '旅行封面.png');
+assert.equal(normalizeMediaName('  Trip cover.PNG  '), 'Trip cover.png');
 assert.equal(normalizeMediaName('ＡＢＣ.mp4'), 'abc.mp4');
-assert.equal(findMediaNameConflict([{ id: 'a', name: '旅行封面.PNG' }], '旅行封面.png')?.id, 'a');
+assert.equal(findMediaNameConflict([{ id: 'a', name: 'Trip cover.PNG' }], 'Trip cover.png')?.id, 'a');
 assert.equal(isMediaImportCancelled(new MediaImportCancelledError()), true);
 assert.equal(
   mediaImportErrorMessage(new Error('part 3 failed (503)')),
-  t('上传第 {part} 个分片失败（{status}）', { part: 3, status: 503 }),
+  t('Uploading part {part} failed ({status})', { part: 3, status: 503 }),
 );
-assert.equal(mediaImportErrorMessage(new Error('unexpected internal failure')), t('导入素材失败，请重试'));
+assert.equal(mediaImportErrorMessage(new Error('unexpected internal failure')), t('Failed to import media; retry'));
 
 const oldMaster: MediaAsset = {
   id: 'asset-master',

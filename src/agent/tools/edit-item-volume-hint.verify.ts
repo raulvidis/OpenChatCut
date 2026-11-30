@@ -17,7 +17,7 @@ const state = {
     },
     {
       id: 'v0_main', kind: 'video', track: 'V1', startFrame: 0, durationInFrames: 300,
-      name: '主画面', src: '/media/uploads/x.mp4', volume: 1,
+      name: 'Main shot', src: '/media/uploads/x.mp4', volume: 1,
     },
   ],
   fps: 30, width: 1920, height: 1080, selectedId: null,

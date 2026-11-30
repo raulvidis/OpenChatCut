@@ -50,8 +50,8 @@ const stateOf = (patch: Partial<TimelineState> = {}): TimelineState => ({
   ...patch,
 });
 
-// 圆角必须落在素材实际可见矩形，而不是铺满整个项目画布。
-// 1:1 画布 contain 一个 16:9 横屏素材时，可见矩形为整数像素 1080×608。
+// Corner radius must apply to the media's actual visible rect, not the whole project canvas.
+// When a 1:1 canvas contains a 16:9 landscape media, the visible rect is integer pixels 1080x608.
 {
   const geometryApi = previewTransformModule as unknown as {
     visibleVisualFrameRect?: (
@@ -64,8 +64,8 @@ const stateOf = (patch: Partial<TimelineState> = {}): TimelineState => ({
       frame: { width: number; height: number },
     ) => number;
   };
-  assert.equal(typeof geometryApi.visibleVisualFrameRect, 'function', '应提供素材可见矩形的共用几何');
-  assert.equal(typeof geometryApi.clampVisualBorderRadius, 'function', '应按素材短边约束圆角');
+  assert.equal(typeof geometryApi.visibleVisualFrameRect, 'function', 'Should provide shared geometry for the media visible rect');
+  assert.equal(typeof geometryApi.clampVisualBorderRadius, 'function', 'Should clamp corner radius by the media\'s short side');
   if (geometryApi.visibleVisualFrameRect && geometryApi.clampVisualBorderRadius) {
     const frame = geometryApi.visibleVisualFrameRect(
       { width: 1080, height: 1080 },
@@ -106,7 +106,7 @@ const stateOf = (patch: Partial<TimelineState> = {}): TimelineState => ({
   assert.deepEqual(
     visiblePreviewCandidates(state, 15).map(({ item }) => item.id),
     ['late', 'early', 'v1'],
-    '候选顺序必须与合成层相反：最上层优先，同轨后开始的片段在上',
+    'Candidate order must be the reverse of compositing: topmost first; on the same track, the later-starting clip is on top',
   );
 }
 
@@ -213,7 +213,7 @@ const stateOf = (patch: Partial<TimelineState> = {}): TimelineState => ({
   const third = cyclePreviewCandidate(second.next, { x: 103, y: 102 }, candidates, 4)!;
   assert.equal(third.id, 'top');
   const reset = cyclePreviewCandidate(third.next, { x: 110, y: 100 }, candidates, 4)!;
-  assert.equal(reset.id, 'top', '超出容差后从最上层重新开始');
+  assert.equal(reset.id, 'top', 'Restart from the topmost after exceeding tolerance');
 }
 
 // Pointer-space movement maps to composition percentages independently per axis.
@@ -280,9 +280,9 @@ assert.deepEqual(
     { x: 960, y: 540 },
     'e',
   );
-  assert.ok(half.crop, '右边内收应产生 crop');
-  assert.ok(Math.abs((half.crop?.right ?? 0) - 0.5) < 1e-6, '右半被遮住 right≈0.5');
-  assert.equal(half.crop?.left ?? 0, 0, '左边 inset 不变');
+  assert.ok(half.crop, 'Insetting the right edge should produce a crop');
+  assert.ok(Math.abs((half.crop?.right ?? 0) - 0.5) < 1e-6, 'Right half masked right≈0.5');
+  assert.equal(half.crop?.left ?? 0, 0, 'Left inset unchanged');
   const leftIn = edgeCropPreviewTransform(
     { width: 1920, height: 1080 },
     identity,
@@ -290,8 +290,8 @@ assert.deepEqual(
     { x: 480, y: 540 },
     'w',
   );
-  assert.ok(Math.abs((leftIn.crop?.left ?? 0) - 0.25) < 1e-6, '左边内收 left≈0.25');
-  assert.equal(leftIn.crop?.right ?? 0, 0, '右边 inset 不变');
+  assert.ok(Math.abs((leftIn.crop?.left ?? 0) - 0.25) < 1e-6, 'Left edge inset left≈0.25');
+  assert.equal(leftIn.crop?.right ?? 0, 0, 'Right inset unchanged');
 }
 
 const pointAt = (degrees: number): PreviewPoint => {
@@ -313,7 +313,7 @@ const keyboardPreviewNudgePlan = (
     ) => unknown;
   }
 ).keyboardPreviewNudgePlan;
-assert.equal(typeof keyboardPreviewNudgePlan, 'function', '预览变换层应提供方向键微移计划');
+assert.equal(typeof keyboardPreviewNudgePlan, 'function', 'Preview transform layer should provide an arrow-key nudge plan');
 if (keyboardPreviewNudgePlan) {
   const item = visualItem('keyboard', 'V1', { transform: { x: 4, y: -2 } });
   assert.deepEqual(keyboardPreviewNudgePlan(item, 20, 'left'), {
@@ -336,31 +336,31 @@ if (keyboardPreviewNudgePlan) {
   assert.equal(
     keyboardPreviewNudgePlan({ ...item, kind: 'audio' }, 20, 'right'),
     null,
-    '纯音频片段没有预览画面位置，方向键应回退到原快捷键',
+    'Audio-only clips have no preview position; arrow keys should fall back to the original shortcuts',
   );
   assert.equal(
     keyboardPreviewNudgePlan(item, item.startFrame + item.durationInFrames, 'right'),
     null,
-    '播放头离开片段后，即使预览层仍有焦点也应回退到原快捷键',
+    'After the playhead leaves the clip, arrow keys should fall back to the original shortcuts even if the preview layer still has focus',
   );
 }
 
 const editorActionsSource = readFileSync(new URL('../../shortcuts/useEditorActions.ts', import.meta.url), 'utf8');
-assert.match(editorActionsSource, /keyboardPreviewNudgePlan/, '全局方向键动作应接入预览微移计划');
+assert.match(editorActionsSource, /keyboardPreviewNudgePlan/, 'Global arrow-key actions should hook into the preview nudge plan');
 assert.match(
   editorActionsSource,
   /previewCanvasHasKeyboardFocus/,
-  '只有预览画布处于键盘操作焦点时才可覆盖方向键原有功能',
+  'Arrow keys may override their original function only when the preview canvas has keyboard focus',
 );
-assert.match(editorActionsSource, /setItemTransform/, '普通片段方向键微移后应写回 Inspector 共用 transform');
-assert.match(editorActionsSource, /setItemKeyframe/, '已有位置关键帧时应写回当前帧关键帧');
+assert.match(editorActionsSource, /setItemTransform/, 'After an arrow-key nudge on a regular clip, it should write back to the Inspector\'s shared transform');
+assert.match(editorActionsSource, /setItemKeyframe/, 'With existing position keyframes, it should write back to the current-frame keyframe');
 const overlaySource = readFileSync(new URL('./PreviewTransformOverlay.tsx', import.meta.url), 'utf8');
-assert.match(overlaySource, /tabIndex=\{0\}/, '预览变换层应可获得键盘焦点');
-assert.match(overlaySource, /event\.currentTarget\.focus\(/, '在预览里点选片段时应激活方向键微移模式');
+assert.match(overlaySource, /tabIndex=\{0\}/, 'Preview transform layer should be keyboard-focusable');
+assert.match(overlaySource, /event\.currentTarget\.focus\(/, 'Selecting a clip in the preview should activate arrow-key nudge mode');
 assert.match(
   overlaySource,
   /previewClientDelta\(gesture\.startClient/,
   'move/scale/rotate must use viewport client delta, not a cached overlay origin',
 );
 
-console.log('previewTransform.verify: ok (候选/画框/关键帧/命中/循环/移动/缩放/旋转/方向键微移)');
+console.log('previewTransform.verify: ok (candidates/frame box/keyframes/hit/cycle/move/scale/rotate/arrow-key nudge)');

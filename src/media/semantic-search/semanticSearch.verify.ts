@@ -22,16 +22,16 @@ const records = [
 // 'city' is orthogonal to the query (score 0), blocked by the relative lower bound.
 const matches = rankSemanticMatches(records, [1, 0, 0], 3);
 assert.deepEqual(matches.map((item) => item.assetId), ['sunset-a', 'sunset-copy']);
-assert.equal(matches[0]?.sampleTime, 0, '留下的是该素材里最贴切的那一帧');
+assert.equal(matches[0]?.sampleTime, 0, 'What remains is the best-matching frame within that asset');
 assert.ok((matches[0]?.score ?? 0) > 0.99);
 
 // The relative lower limit is only calculated based on the highest score: the same batch of assets is replaced by a weak query, and the correctly sorted results are still returned instead of empty.
 const weak = rankSemanticMatches(records, [0, 1, 0], 5);
-assert.deepEqual(weak.map((item) => item.assetId), ['city'], '明显不如最佳命中的不混进来充数');
+assert.deepEqual(weak.map((item) => item.assetId), ['city'], 'Results clearly worse than the best hit are not mixed in as filler');
 
 // When all are orthogonal (highest score ≤ 0), no lower limit is set, and the scores are left to the caller to avoid returning none.
 const orthogonal = rankSemanticMatches(records, [0, 0, 1], 5);
-assert.equal(orthogonal.length, 3, '三个素材各留一帧');
+assert.equal(orthogonal.length, 3, 'One frame kept for each of the three assets');
 assert.ok(orthogonal.every((item) => item.score === 0));
 
 const duplicates = findDuplicateAssets(records, 0.995);

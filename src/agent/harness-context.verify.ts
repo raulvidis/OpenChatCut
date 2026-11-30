@@ -159,7 +159,7 @@ const cjkSkill = {
   contents: { 'SKILL.md': cjkRoot },
 };
 const roundHarness = harnessContextForModelRound({
-  messages: [message('user', '请加载完整工作流。')],
+  messages: [message('user', 'Please load the full workflow.')],
   system: 'S'.repeat(4_000),
   toolSchemas: [{
     name: 'load_skill',

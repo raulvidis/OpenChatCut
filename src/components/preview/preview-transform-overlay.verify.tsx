@@ -14,7 +14,7 @@ const item: TimelineItem = {
   startFrame: 0,
   durationInFrames: 90,
   kind: 'motion-graphic',
-  name: '金句卡片',
+  name: 'Quote card',
   width: 1080,
   height: 1920,
   transform: { x: 5, y: -4, scale: 0.8, rotation: 8 },
@@ -55,7 +55,7 @@ assert.deepEqual(
     { width: 1920, height: 1080 },
   ),
   { width: 558, height: 313.875 },
-  '16:9 应在竖向较高的预览栏中按宽度 contain，且宽高共用同一 scale',
+  '16:9 should contain by width in a tall preview panel, with width and height sharing the same scale',
 );
 assert.deepEqual(
   fitPreviewCanvasSize(
@@ -63,7 +63,7 @@ assert.deepEqual(
     { width: 1080, height: 1080 },
   ),
   { width: 558, height: 558 },
-  '1:1 应得到正方形命中层与编辑框',
+  '1:1 should yield a square hit layer and edit box',
 );
 assert.deepEqual(
   fitPreviewCanvasSize(
@@ -71,7 +71,7 @@ assert.deepEqual(
     { width: 1080, height: 1920 },
   ),
   { width: 281.25, height: 500 },
-  '9:16 应在横向较宽的预览栏中按高度 contain，不能把 281.25 收成 281',
+  '9:16 should contain by height in a wide preview panel, and must not round 281.25 down to 281',
 );
 {
   const fitted = fitPreviewCanvasSize({ width: 360, height: 776 }, { width: 1080, height: 1920 });
@@ -98,7 +98,7 @@ const previewPanelSource = readFileSync(new URL('../PreviewPanel.tsx', import.me
 assert.match(
   previewPanelSource,
   /fitPreviewCanvasSize\(stageSize,\s*\{\s*width:\s*state\.width,\s*height:\s*state\.height/s,
-  '预览面板必须把 contain 后的同一画布尺寸交给播放器、字幕命中层和片段变换层',
+  'Preview panel must pass the same contained canvas size to the player, caption hit layer and clip transform layer',
 );
 assert.match(
   previewPanelSource,
@@ -114,12 +114,12 @@ assert.match(
 // A selected editable clip exposes one compact transform frame and nine handles.
 {
   const markup = renderToStaticMarkup(<PreviewTransformOverlay state={stateOf()} {...props} />);
-  assert.ok(markup.includes(`aria-label="${t('预览画布片段变换')}"`));
+  assert.ok(markup.includes(`aria-label="${t('Preview canvas clip transform')}"`));
   assert.match(markup, /data-preview-selection="card"/);
-  assert.equal((markup.match(/data-preview-handle="scale-[0-3]"/g) ?? []).length, 4, '四个角都应可等比缩放');
-  assert.equal((markup.match(/data-preview-handle="crop-[nsew]"/g) ?? []).length, 4, '四边中点应可裁切遮盖');
-  assert.equal((markup.match(/data-preview-handle="rotate"/g) ?? []).length, 1, '顶部应有一个旋转手柄');
-  assert.match(markup, /var\(--cc-accent\)/, '控制框颜色跟随当前皮肤强调色');
+  assert.equal((markup.match(/data-preview-handle="scale-[0-3]"/g) ?? []).length, 4, 'All four corners should support proportional scaling');
+  assert.equal((markup.match(/data-preview-handle="crop-[nsew]"/g) ?? []).length, 4, 'Four edge midpoints should support crop masking');
+  assert.equal((markup.match(/data-preview-handle="rotate"/g) ?? []).length, 1, 'There should be one rotation handle at the top');
+  assert.match(markup, /var\(--cc-accent\)/, 'Control box color follows the current skin accent color');
 }
 
 // Locked and hidden tracks can never expose writable controls.
@@ -147,4 +147,4 @@ for (const trackPatch of [{ locked: true }, { hidden: true }]) {
   assert.doesNotMatch(markup, /data-preview-handle=/);
 }
 
-console.log('preview-transform-overlay.verify: ok (语义/皮肤/四角/四边裁切/旋转/锁定隐藏/帧范围)');
+console.log('preview-transform-overlay.verify: ok (semantics/skin/corners/edge crop/rotation/lock hiding/frame range)');

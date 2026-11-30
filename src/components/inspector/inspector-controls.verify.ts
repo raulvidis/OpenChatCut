@@ -29,10 +29,10 @@ assert.deepEqual(group.actions.at(-1), {
 });
 
 const transformSource = readFileSync(new URL('./InspectorKeyframeControls.tsx', import.meta.url), 'utf8');
-assert.match(transformSource, /label: '裁左'/, 'Transform 分组在圆角下应有裁左');
-assert.match(transformSource, /label: '裁右'/, 'Transform 分组应有裁右');
-assert.match(transformSource, /label: '裁上'/, 'Transform 分组应有裁上');
-assert.match(transformSource, /label: '裁下'/, 'Transform 分组应有裁下');
-assert.match(transformSource, /CROP_ROWS\.map/, '四边裁切应排在关键帧行之后');
+assert.match(transformSource, /label: 'Crop Left'/, 'Transform group should have Crop Left below Corner Radius');
+assert.match(transformSource, /label: 'Crop Right'/, 'Transform group should have Crop Right');
+assert.match(transformSource, /label: 'Crop Top'/, 'Transform group should have Crop Top');
+assert.match(transformSource, /label: 'Crop Bottom'/, 'Transform group should have Crop Bottom');
+assert.match(transformSource, /CROP_ROWS\.map/, 'Four-side crop should come after the keyframe row');
 
 console.log('inspector-controls.verify: ok');

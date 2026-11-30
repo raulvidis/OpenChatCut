@@ -27,7 +27,7 @@ globalThis.fetch = (async () => catalogResponse) as typeof fetch;
 try {
   const result = await unavailableAnalysis(asset) as Record<string, unknown>;
   assert.ok(typeof result.error === 'string' && result.error.length > 0, 'missing packs must reject');
-  assert.ok((result.error as string).includes('设置 → 本地模型 → 节拍与音乐分析'),
+  assert.ok((result.error as string).includes('Settings → Local models → Beat & music analysis'),
     'error text must name the page with the install buttons (zh)');
   assert.ok((result.error as string).includes('Settings → Local models → Beat and music analysis'),
     'error text must name the page with the install buttons (en)');

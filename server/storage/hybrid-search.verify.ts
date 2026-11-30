@@ -37,7 +37,7 @@ async function main(): Promise<void> {
         { role: 'user', text: '字幕样式改成金色' },
       ],
     });
-    // ── visual lane: a vector close to "黄昏的海边" (seed 1) ──
+    // ── visual lane: a vector close to "beach at dusk" (seed 1) ──
     upsertSemanticVectors('project-a', 'asset-sunset', [
       { assetId: 'asset-sunset', sampleTime: 0, sourceRevision: 'rev-1', vector: vector(1) },
     ]);

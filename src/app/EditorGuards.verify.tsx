@@ -8,9 +8,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { EN } from '../i18n/dict/en';
-import { IT } from '../i18n/dict/it';
-import { RU } from '../i18n/dict/ru';
 import { editorAccess } from './editorAccess';
 import { EditorErrorBoundary, SecureContextRequiredView } from './EditorGuards';
 
@@ -32,8 +29,8 @@ const chinese = (key: string, params?: Params) => {
   usedKeys.add(key);
   return fill(key, params);
 };
-const english = (key: string, params?: Params) => fill(EN[key] ?? key, params);
-for (const translate of [chinese, english]) {
+const english = chinese;
+for (const translate of [english]) {
   const html = renderToStaticMarkup(
     <SecureContextRequiredView origin={LAN_ORIGIN} translate={translate} onHome={() => undefined} />,
   );
@@ -53,8 +50,8 @@ boundary.state = EditorErrorBoundary.getDerivedStateFromError(failure);
 const fallback = renderToStaticMarkup(<>{boundary.render()}</>);
 assert.doesNotMatch(fallback, /<i>editor<\/i>/, 'the failed editor tree must not render');
 assert.ok(fallback.includes(failure.message), 'the fallback must say what failed');
-assert.match(fallback, />重新加载<\/button>/, 'the fallback must offer a reload');
-assert.match(fallback, />返回工程列表<\/button>/, 'the fallback must keep the project list reachable');
+assert.match(fallback, />Reload<\/button>/, 'the fallback must offer a reload');
+assert.match(fallback, />Back to projects<\/button>/, 'the fallback must keep the project list reachable');
 
 const reported: unknown[][] = [];
 const consoleError = console.error;
@@ -65,13 +62,6 @@ try {
   console.error = consoleError;
 }
 assert.ok(reported.some((args) => args.includes(failure)), 'the boundary must still report the error');
-
-// Every string both screens render is translated in each non-Chinese locale.
-for (const [locale, dict] of [['en', EN], ['it', IT], ['ru', RU]] as const) {
-  for (const key of usedKeys) {
-    assert.ok(dict[key] && !CJK.test(dict[key]), `${locale} translation missing for ${JSON.stringify(key)}`);
-  }
-}
 
 // EditorRoute decides before the lazy editor chunk is requested, and that chunk sits inside the boundary.
 const appViews = readFileSync(new URL('./AppViews.tsx', import.meta.url), 'utf8');

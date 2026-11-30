@@ -205,7 +205,7 @@ assert.deepEqual(serialized.map(({ url, body, provider }) => ({
   const events = [
     chunk([{ index: 0, id: 'call-0', type: 'function', function: { name: 'read_project', arguments: '{"view":' } }]),
     chunk([{ index: 1, id: 'call-1', type: 'function', function: { name: 'read_project', arguments: '{"view":' } }]),
-    chunk([{ index: 1, id: '', type: '', function: { name: '', arguments: '"概览"}' } }]),
+    chunk([{ index: 1, id: '', type: '', function: { name: '', arguments: '"overview"}' } }]),
     chunk([{ index: 0, function: { arguments: '"timeline"}' } }]),
     chunk([], 'tool_calls'),
   ];
@@ -213,7 +213,7 @@ assert.deepEqual(serialized.map(({ url, body, provider }) => ({
   globalThis.fetch = async () => {
     const fixture = structuredClone(events);
     fixture[2]!.choices[0]!.delta.tool_calls = [{
-      index: 1, id: '', type: continuationType, function: { name: '', arguments: '"概览"}' },
+      index: 1, id: '', type: continuationType, function: { name: '', arguments: '"overview"}' },
     }];
     const bytes = new TextEncoder().encode(fixture.map((event) => `data: ${JSON.stringify(event)}\r\n\r\n`).join('') + 'data: [DONE]\r\n\r\n');
     return new Response(new ReadableStream<Uint8Array>({
@@ -245,7 +245,7 @@ assert.deepEqual(serialized.map(({ url, body, provider }) => ({
         id: part.toolCallId, name: part.toolName, input: part.input,
       })), [
         { id: 'call-0', name: 'read_project', input: { view: 'timeline' } },
-        { id: 'call-1', name: 'read_project', input: { view: '概览' } },
+        { id: 'call-1', name: 'read_project', input: { view: 'overview' } },
       ]);
     }
     continuationType = 'invalid-tool-type';
@@ -257,12 +257,12 @@ assert.deepEqual(serialized.map(({ url, body, provider }) => ({
 }
 
 const legacy = normalizeLlmMessages([
-  { role: 'user', content: '把第一段放到时间线' },
+  { role: 'user', content: 'Put the first clip on the timeline' },
   {
     role: 'assistant',
     content: [
       { type: 'thinking', thinking: 'private reasoning', signature: 'sig' },
-      { type: 'text', text: '开始处理。' },
+      { type: 'text', text: 'Starting.' },
       { type: 'tool_use', id: 'tool_1', name: 'edit_item', input: { itemId: 'a' } },
     ],
   },
@@ -275,11 +275,11 @@ const legacy = normalizeLlmMessages([
 ]);
 
 assert.deepEqual(legacy, [
-  { role: 'user', content: '把第一段放到时间线' },
+  { role: 'user', content: 'Put the first clip on the timeline' },
   {
     role: 'assistant',
     content: [
-      { type: 'text', text: '开始处理。' },
+      { type: 'text', text: 'Starting.' },
       { type: 'tool-call', toolCallId: 'tool_1', toolName: 'edit_item', input: { itemId: 'a' } },
     ],
   },
@@ -670,8 +670,8 @@ assert.strictEqual(nativeMediaHistory[0], compatibleFileToolA);
     tools: { edit_track: { inputSchema: jsonSchema({ type: 'object' }) } },
     maxRetries: 0,
   });
-  assert.ok(urls[0].includes('/models/gemini-test:generateContent'), '原生模型路径');
-  assert.equal(headerKeys[0], 'test-key', '鉴权走 x-goog-api-key(代理端将覆盖为真实 key)');
+  assert.ok(urls[0].includes('/models/gemini-test:generateContent'), 'native model path');
+  assert.equal(headerKeys[0], 'test-key', 'auth via x-goog-api-key (the proxy will override with the real key)');
   const captured = first.response.messages.find((m) => m.role === 'assistant');
   assert.ok(captured, 'first hop yields an assistant message');
   // Second hop: Replay + tool results through our history pipeline (same vendor reserved providerOptions)
@@ -729,10 +729,10 @@ assert.strictEqual(nativeMediaHistory[0], compatibleFileToolA);
       }) as typeof fetch,
     });
     await assert.rejects(generateText({ model: provider('test-model'), prompt: 'hi', maxRetries: 0 }));
-    assert.ok(url.endsWith('/llm/chat/completions'), `${label}: /chat/completions 路径(got ${url})`);
-    assert.equal(auth, 'Bearer proxy-key', `${label}: Bearer 鉴权`);
-    assert.equal(body.model, 'test-model', `${label}: model 字段`);
-    assert.ok(Array.isArray(body.messages), `${label}: messages 数组`);
+    assert.ok(url.endsWith('/llm/chat/completions'), `${label}: /chat/completions path (got ${url})`);
+    assert.equal(auth, 'Bearer proxy-key', `${label}: Bearer auth`);
+    assert.equal(body.model, 'test-model', `${label}: model field`);
+    assert.ok(Array.isArray(body.messages), `${label}: messages array`);
   }
 }
 
@@ -973,7 +973,7 @@ assert.match(
   'API history must keep assistant text after an unresolved tool error',
 );
 assert.match(JSON.stringify(apiFailureResult.at(-1)), /Removed the clip successfully/, 'final reply is the model\'s own text');
-assert.doesNotMatch(JSON.stringify(apiFailureResult), /couldn't complete the requested operation|有工具调用失败/, 'no failure-report template is injected; the model replies freely');
+assert.doesNotMatch(JSON.stringify(apiFailureResult), /couldn't complete the requested operation|tool call\(s\) failed/, 'no failure-report template is injected; the model replies freely');
 assert.match(
   apiFailureEvents
     .filter((event): event is Extract<AgentEvent, { type: 'text-delta' }> => event.type === 'text-delta')
@@ -1019,7 +1019,7 @@ assert.equal(
   true,
   'repeated failed tools must terminate at the tool-turn limit',
 );
-assert.doesNotMatch(JSON.stringify(maxTurnResult), /couldn't complete the requested operation|有工具调用失败/, 'max-turn close emits no failure-report template');
+assert.doesNotMatch(JSON.stringify(maxTurnResult), /couldn't complete the requested operation|tool call\(s\) failed/, 'max-turn close emits no failure-report template');
 assert.equal(maxTurnFailures.hasUnresolved, false, 'max-turn failure reporting must close the tracker');
 
 const abortFailures = new ToolFailureTracker();

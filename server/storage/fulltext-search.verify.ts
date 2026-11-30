@@ -60,18 +60,18 @@ async function main(): Promise<void> {
       }],
       assets: [{
         id: 'asset-1',
-        transcript: { words: [{ text: '转场' }, { text: '字幕' }] },
+        transcript: { words: [{ text: 'Transitions' }, { text: 'Captions' }] },
       }],
     });
     const captionHits = searchContent('黄昏');
     assert.ok(captionHits.some((hit) => hit.kind === 'caption' && hit.projectId === 'project-a'),
       'caption cue text must be searchable');
-    const transcriptHits = searchContent('转场');
+    const transcriptHits = searchContent('Transitions');
     assert.ok(transcriptHits.some((hit) => hit.kind === 'transcript'),
       'transcript words must be searchable');
 
     // ── project scoping ──
-    const scoped = searchContent('字幕', { projectId: 'project-b' });
+    const scoped = searchContent('Captions', { projectId: 'project-b' });
     assert.equal(scoped.length, 0, 'another project must not see the hits');
 
     // ── bm25 ranking: exact multi-token match ranks above partial ──

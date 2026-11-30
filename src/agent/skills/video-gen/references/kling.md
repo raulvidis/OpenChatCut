@@ -2,7 +2,7 @@
 
 Read this before `submit_video({ model: "kling", … })`.
 
-Grounded in OpenChatCut’s video adapter (`server/plugins/video.ts` → Kling
+Grounded in OpenChatCut's video adapter (`server/plugins/video.ts` → Kling
 `POST /v1/videos/omni-video`, default model `kling-v3-omni`). Official Omni
 capabilities (multi-shot, first/last frame, image refs, `<<<image_n>>>` tokens)
 are mapped to our tool shape below. **Do not promise** features we do not
@@ -54,7 +54,7 @@ throws `kling mode and resolution conflict`. Prefer setting only one.
 
 - `lastFrame` **requires** `firstFrame`.
 - All slots are **project asset refs** (UUID / prefix / `asset://…`). External URLs rejected — import first.
-- In the **prompt**, use `@Image1` / `@图片1` and `@Video1` / `@视频1`. Our server rewrites to `<<<image_N>>>` / `<<<video_N>>>`. Image ordinals: firstFrame → lastFrame → refImages[0]…. Video ordinals start at 1 for `refVideos[0]`.
+- In the **prompt**, use `@Image1` and `@Video1`. Our server rewrites to `<<<image_N>>>` / `<<<video_N>>>`. Image ordinals: firstFrame → lastFrame → refImages[0]…. Video ordinals start at 1 for `refVideos[0]`.
 - With a feature video: keep **≤4** stills total; describe what to take from the video (camera, motion, rhythm) in the prompt.
 
 Always attach a noun after the token: `@Image1 character walks…`, not bare `@Image1 walks…`.
@@ -145,7 +145,7 @@ submit_video({
 });
 ```
 
-Repeat **identity details in every shot prompt** (coat color, hair, age cues). Multi-shot preserves identity better than separate jobs, but each shot is still its own brief — do not assume shot 2 “remembers” shot 1’s prose.
+Repeat **identity details in every shot prompt** (coat color, hair, age cues). Multi-shot preserves identity better than separate jobs, but each shot is still its own brief — do not assume shot 2 "remembers" shot 1's prose.
 
 Optional: same `refImages` / `firstFrame` on a customize job to lock appearance across the storyboard.
 
@@ -194,7 +194,7 @@ Speed: `very slow / slow / medium / fast / whip`. Max ~2 moves per shot.
 
 Always: **direction + Kelvin + tone**  
 e.g. `key from camera-left window, 4500K, warm amber`.  
-“Warm light” alone → face/shadow drift.
+"Warm light" alone → face/shadow drift.
 
 ### 5. Sequential action
 
@@ -221,7 +221,7 @@ Motion settles as …
 
 ### 8. Complexity ceiling
 
-~≤7 “elements” per shot (characters, independent events, strong BG actions). Over limit → split shots (prefer customize multi-shot).
+~≤7 "elements" per shot (characters, independent events, strong BG actions). Over limit → split shots (prefer customize multi-shot).
 
 ### Bilingual split
 

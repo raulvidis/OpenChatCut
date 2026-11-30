@@ -177,20 +177,20 @@ export async function applyCaptionAvoidance(
       if (!replacement) {
         if (hasConflict) {
           blocked += 1;
-          details.push('检测到字幕遮挡，但没有可用的安全位置，未调整');
+          details.push('Caption occlusion detected, but no safe position is available; not adjusted');
         }
         continue;
       }
       if (!writeLayout(next, representative.target.placementSources, replacement)) {
         blocked += 1;
-        details.push('有效字幕位置由不可修改的布局策略控制，未调整');
+        details.push('Effective caption position is controlled by a non-editable layout policy; not adjusted');
         continue;
       }
       adjusted += 1;
       const label = representative.target.placementSources
-        .map((source) => source.kind === 'layout' ? '整体字幕' : source.kind === 'slot' ? `字幕槽「${source.slotId}」` : `字幕条「${source.sourceId}」`)
+        .map((source) => source.kind === 'layout' ? 'All captions' : source.kind === 'slot' ? `Caption slot "${source.slotId}」` : `Caption bar "${source.sourceId}」`)
         .join('、');
-      details.push(`${label}已避开人脸`);
+      details.push(`${label}Avoided faces`);
     }
     if (adjusted) ctx.commands.setCaptions(next, trackId ?? undefined);
     total += adjusted;
@@ -199,20 +199,20 @@ export async function applyCaptionAvoidance(
   }
 
   if (!sourceCount) {
-    return { ok: false, error: '字幕显示期间没有找到可见的视频画面，未修改字幕布局' };
+    return { ok: false, error: 'No visible video frame found while captions are shown; caption layout not changed' };
   }
   if (!geometryCount) {
-    return { ok: false, error: '可见视频画面的几何分析不可用，未修改字幕布局' };
+    return { ok: false, error: 'Geometry analysis of visible video frames is unavailable; caption layout not changed' };
   }
   return {
     ok: true,
     adjusted: total,
     sources: summary,
     note: total
-      ? `已自动避让 ${total} 处字幕布局（按可见画面与字幕时段分析人像/人脸）。`
+      ? `Automatically moved ${total} caption layout(s) out of the way (analyzed people/faces by visible frame and caption timing).`
       : blocked
-        ? `检测到 ${blocked} 处字幕遮挡，但有效位置由不可修改的布局策略控制，未作修改。`
-        : '未检测到字幕遮挡人脸，布局无需调整。',
+        ? `Detected ${blocked} caption occlusion(s), but the effective position is controlled by a non-editable layout policy; nothing changed.`
+        : 'No captions covering faces detected; layout needs no adjustment.',
   };
 }
 

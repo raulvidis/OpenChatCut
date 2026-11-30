@@ -1,8 +1,8 @@
-// 字幕覆盖层可见性检查:npx tsx src/editor/caption-overlay-visibility.verify.ts
-// 工具栏(CC 按钮)与渲染层必须用同一条规则判断 captionsHidden 未设置时的默认值。
-// 曾经各判各的:渲染层只认「有启用的字幕轨」,工具栏还认「存在文字/MG 片段」。
-// 于是关掉字幕轨之后,带文字或颜色属性的 MG 在画面里被静默隐藏,而 CC 按钮仍显示
-// 「开」——用户只看到 MG 消失,没有任何线索指向字幕。
+// Caption overlay visibility check: npx tsx src/editor/caption-overlay-visibility.verify.ts
+// The toolbar (CC button) and render layer must use the same rule for the default when captionsHidden is unset.
+// They used to decide separately: the render layer only checked "has an enabled caption track", while the toolbar also checked "text/MG clips exist".
+// So after turning off the caption track, MGs with text or color props were silently hidden on screen, while the CC button still showed
+// "on" — users only saw the MG disappear, with no hint pointing to captions.
 import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { captionOverlayVisible } from './timelineTypes';
@@ -20,30 +20,30 @@ const captionTrack = (enabled: boolean) => ({
   },
 } as unknown as TimelineState['tracks']);
 
-// ── 显式开关永远优先 ────────────────────────────────────────────────────────
-assert.equal(captionOverlayVisible(base({ captionsHidden: true, items: [mg] })), false, '显式隐藏');
-assert.equal(captionOverlayVisible(base({ captionsHidden: false, tracks: captionTrack(false) })), true, '显式显示');
+// ── Explicit toggle always wins ─────────────────────────────────────────────
+assert.equal(captionOverlayVisible(base({ captionsHidden: true, items: [mg] })), false, 'Explicitly hidden');
+assert.equal(captionOverlayVisible(base({ captionsHidden: false, tracks: captionTrack(false) })), true, 'Explicitly shown');
 
-// ── 回归红线:字幕轨关闭 + 存在 MG → 仍然可见 ───────────────────────────────
+// ── Regression red line: caption track off + MG present → still visible ──────
 assert.equal(
   captionOverlayVisible(base({ tracks: captionTrack(false), items: [mg] })),
   true,
-  '关掉字幕轨不能连带隐藏 MG(本文件顶部描述的线上故障)',
+  'Turning off the caption track must not also hide MGs (the production bug described at the top of this file)',
 );
 
-// ── 其余默认分支 ───────────────────────────────────────────────────────────
-assert.equal(captionOverlayVisible(base({ tracks: captionTrack(true) })), true, '有启用的字幕轨');
-assert.equal(captionOverlayVisible(base({ tracks: captionTrack(false) })), false, '既无字幕也无文字/MG 片段');
+// ── Other default branches ──────────────────────────────────────────────────
+assert.equal(captionOverlayVisible(base({ tracks: captionTrack(true) })), true, 'Has an enabled caption track');
+assert.equal(captionOverlayVisible(base({ tracks: captionTrack(false) })), false, 'Neither captions nor text/MG clips');
 
-// ── 两个调用点都必须走这个 helper,不能再各自内联 ───────────────────────────
+// ── Both call sites must use this helper, no more inlining their own ─────────
 for (const file of ['./TimelineComposition.tsx', '../components/timeline/useTimelineController.ts']) {
   const source = readFileSync(new URL(file, import.meta.url), 'utf8');
-  assert.match(source, /captionOverlayVisible\(state\)/, `${file} 必须调用共享 helper`);
+  assert.match(source, /captionOverlayVisible\(state\)/, `${file} must call the shared helper`);
   assert.doesNotMatch(
     source,
     /captionsHidden === undefined &&/,
-    `${file} 不能再内联自己的 captionsHidden 回退规则`,
+    `${file} must not inline its own captionsHidden fallback rule`,
   );
 }
 
-console.log('caption-overlay-visibility.verify: ok (显式开关/关轨不隐藏 MG/默认分支/两端共用 helper)');
+console.log('caption-overlay-visibility.verify: ok (explicit toggle/track off does not hide MG/default branches/both sides share helper)');
