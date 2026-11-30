@@ -1,6 +1,6 @@
-import { lazy, Suspense, useState, useEffect } from 'react';
+import { lazy, Suspense, useState, useEffect, useRef, type CSSProperties } from 'react';
 import { theme } from '../theme';
-import { Icon } from './icons';
+import { Icon, type IconName } from './icons';
 import { ExportHistory } from './ExportHistory';
 import { loadMcpGuideDialog } from './settings/mcpGuideLoader';
 import { useT } from '../i18n/locale';
@@ -62,14 +62,16 @@ export function TopBar({ projectName, canUndo, canRedo, exporting, exportJobCoun
 
       <div className="cc-topbar-actions">
 
-      {/* right: undo · redo · shortcuts · history · layout · export · avatar */}
+      {/* right: undo · redo · change log · more · export history · layout · export */}
       <TopBarIconButton icon="undo" label={t('Undo')} onClick={() => invokeAction('undo', undefined, 'toolbar')} disabled={!canUndo} />
       <TopBarIconButton icon="redo" label={t('Redo')} onClick={() => invokeAction('redo', undefined, 'toolbar')} disabled={!canRedo} />
-      <TopBarIconButton icon="keyboard" label={t('Edit keyboard shortcuts')} onClick={() => invokeAction('keyboard-shortcuts', undefined, 'toolbar')} />
-      <TopBarIconButton icon="plug" label={t('External agents (MCP)')} onClick={() => setMcpOpen(true)} />
       <span id="cc-agent-change-log-slot" style={{ display: 'contents' }} />
-      <TopBarIconButton icon="palette" label={t('Design style (brand)')} onClick={() => invokeAction('open-design', undefined, 'toolbar')} />
-      <TopBarIconButton icon="history" label={t('Version History')} onClick={() => invokeAction('open-history', undefined, 'toolbar')} />
+      <TopBarMoreMenu label={t('More')} items={[
+        { icon: 'history', label: t('Version History'), run: () => invokeAction('open-history', undefined, 'toolbar') },
+        { icon: 'palette', label: t('Design style (brand)'), run: () => invokeAction('open-design', undefined, 'toolbar') },
+        { icon: 'keyboard', label: t('Edit keyboard shortcuts'), run: () => invokeAction('keyboard-shortcuts', undefined, 'toolbar') },
+        { icon: 'plug', label: t('External agents (MCP)'), run: () => setMcpOpen(true) },
+      ]} />
       {/* self-contained: trigger + popover, global export history, zero props */}
       <ExportHistory />
       <TopBarIconButton icon="layoutPanel" label={t('Toggle panel layout')} onClick={() => invokeAction('toggle-layout', undefined, 'toolbar')} />
@@ -77,10 +79,9 @@ export function TopBar({ projectName, canUndo, canRedo, exporting, exportJobCoun
         className="cc-tip cc-tip-r"
         data-tip={exporting ? t('View background export tasks') : t('Export MP4')}
         aria-label={exporting ? t('View background export tasks') : t('Export MP4')}
-        style={{ minWidth: 58, height: 26, background: theme.accent, color: theme.onAccent, border: 'none', borderRadius: 2, padding: '0 8px', fontSize: 12, fontWeight: 600, cursor: 'pointer', marginLeft: 4 }}>
+        style={{ minWidth: 58, height: 24, background: theme.accent, color: theme.onAccent, border: 'none', borderRadius: 5, padding: '0 10px', fontSize: 12, fontWeight: 600, cursor: 'pointer', marginLeft: 6, marginRight: 4 }}>
         {exporting ? t('{n} exports', { n: Math.max(1, exportJobCount) }) : t('Export')}
       </button>
-      <div title={t('Account')} style={{ width: 20, height: 20, borderRadius: '50%', marginLeft: 2, background: 'conic-gradient(from 210deg, #6d6cff, #ff5f9e, #ffb35f, #6d6cff)', flexShrink: 0 }} />
       </div>
       {/* No fallback: a dialog that is still loading shows nothing, exactly as it
           did before it was opened — the same treatment the other overlays get. */}
@@ -90,3 +91,49 @@ export function TopBar({ projectName, canUndo, canRedo, exporting, exportJobCoun
     </header>
   );
 }
+
+interface MoreItem { icon: IconName; label: string; run: () => void }
+
+/** Overflow menu for rarely used top-bar actions; every entry stays one click away. */
+function TopBarMoreMenu({ items, label }: { items: MoreItem[]; label: string }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onPointer = (e: PointerEvent) => { if (e.target instanceof Node && !ref.current?.contains(e.target)) setOpen(false); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('pointerdown', onPointer);
+    document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('pointerdown', onPointer); document.removeEventListener('keydown', onKey); };
+  }, [open]);
+  return (
+    <span ref={ref} style={{ position: 'relative', display: 'inline-flex' }}>
+      <TopBarIconButton icon="more" label={label} onClick={() => setOpen((v) => !v)} />
+      {open && (
+        <div role="menu" aria-label={label} style={menuStyle}>
+          {items.map((item) => (
+            <button key={item.label} type="button" role="menuitem" style={menuItemStyle}
+              onClick={() => { setOpen(false); item.run(); }}
+              onMouseEnter={(e) => { e.currentTarget.style.background = theme.hover; }}
+              onMouseLeave={(e) => { e.currentTarget.style.background = 'none'; }}>
+              <span style={{ color: theme.textDim, display: 'inline-flex' }}><Icon name={item.icon} size={14} /></span>
+              {item.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </span>
+  );
+}
+
+const menuStyle: CSSProperties = {
+  position: 'absolute', top: 32, right: 0, zIndex: 50, minWidth: 200, padding: 4,
+  display: 'flex', flexDirection: 'column', background: theme.panelAlt,
+  border: `0.5px solid ${theme.border}`, borderRadius: 8,
+  boxShadow: '0 8px 24px rgba(var(--cc-shadow-rgb), 0.32)',
+};
+const menuItemStyle: CSSProperties = {
+  display: 'flex', alignItems: 'center', gap: 8, height: 28, padding: '0 8px',
+  background: 'none', border: 'none', borderRadius: 5, color: theme.text,
+  fontSize: 12, textAlign: 'left', cursor: 'pointer', whiteSpace: 'nowrap',
+};

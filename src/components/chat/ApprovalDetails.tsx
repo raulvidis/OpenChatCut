@@ -2,7 +2,7 @@ import type { ApprovalDetail } from '../../agent/approval-details';
 import { useT } from '../../i18n/locale';
 import { theme } from '../../theme';
 
-const mono = 'Geist Mono, ui-monospace, SFMono-Regular, Menlo, monospace';
+const mono = 'var(--font-mono)';
 
 export function ApprovalDetails({
   details,

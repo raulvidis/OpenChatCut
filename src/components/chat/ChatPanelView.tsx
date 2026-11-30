@@ -1,6 +1,6 @@
 import { createPortal } from 'react-dom';
 import { theme } from '../../theme';
-import { BrandMark, Icon, OpenChatCutWordmark } from '../icons';
+import { Icon } from '../icons';
 import { AgentChangeLogMenu } from './AgentChangeLogMenu';
 import { AgentRunInspector } from './AgentRunInspector';
 import { ChatComposer } from './ChatComposer';
@@ -51,11 +51,7 @@ function ChatHeader({ controller }: { controller: ChatPanelController }) {
   const { props, t, agent } = controller;
   return <div className="cc-chat-header">
     <div className="cc-chat-brand">
-      <BrandMark size={20} />
-      <span className="cc-chat-brand-copy">
-        <OpenChatCutWordmark width={102} />
-        <small>{t('Agent workspace')}</small>
-      </span>
+      <span className="cc-chat-brand-copy"><strong>{t('Agent')}</strong></span>
     </div>
     <AgentRunInspector projectId={props.projectId} />
     <button type="button" onClick={agent.clearHistory} disabled={agent.running} title={t('Clear chat')}
@@ -72,7 +68,6 @@ function ChatHeader({ controller }: { controller: ChatPanelController }) {
 function ChatOnboarding({ controller }: { controller: ChatPanelController }) {
   const { composer, t } = controller;
   return <div className="cc-chat-onboarding">
-    <div className="cc-chat-onboarding-kicker">{t('Start here')}</div>
     <h2>{t('Start with an editing goal')}</h2>
     <p>{t('Choose a workflow, or describe the finished video you want.')}</p>
     <div className="cc-chat-starter-list">

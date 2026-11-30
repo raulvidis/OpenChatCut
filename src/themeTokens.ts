@@ -44,7 +44,7 @@ export interface ThemeTokens {
 // Graphite: the single built-in dark theme.
 export const DEFAULT_THEME_TOKENS: ThemeTokens = {
   bg: '#101010', inset: '#141414', panel: '#181818', panelAlt: '#212121', hover: '#2c2c2c',
-  border: '#363636', borderLight: '#4a4a4a',
+  border: '#2f2f2f', borderLight: '#4a4a4a',
   text: '#e2e2e2', textMuted: '#b0b0b0', textDim: '#808080', textStrong: '#ffffff',
   accent: '#dc7036', accentDeep: '#c45c26', accentRgb: '220,112,54', onAccent: '#ffffff',
   inkRgb: '255,255,255', shadowRgb: '0,0,0', colorScheme: 'dark',

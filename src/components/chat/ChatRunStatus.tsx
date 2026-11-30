@@ -34,10 +34,10 @@ export function ChatRunStatus({
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 9, margin: '9px 0', color: theme.textDim, fontSize: 12.5 }}>
         <span style={{ width: 7, height: 7, borderRadius: '50%', background: theme.accent, flexShrink: 0, marginTop: 5, animation: 'cc-rec-pulse 1.2s ease-out infinite' }} />
         <span style={{ minWidth: 0, lineHeight: 1.45 }}>
-          <span style={{ fontFamily: 'Geist Mono, ui-monospace, SFMono-Regular, Menlo, monospace', letterSpacing: 0.2 }}>{liveTool.name}</span>
+          <span style={{ fontFamily: 'var(--font-mono)', letterSpacing: 0.2 }}>{liveTool.name}</span>
           {liveTool.partial
             ? (
-              <span style={{ display: 'block', fontFamily: 'Geist Mono, ui-monospace, SFMono-Regular, Menlo, monospace', fontSize: 11, opacity: 0.65, overflowWrap: 'anywhere' }}>
+              <span style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: 11, opacity: 0.65, overflowWrap: 'anywhere' }}>
                 {liveTool.partial}
               </span>
             )

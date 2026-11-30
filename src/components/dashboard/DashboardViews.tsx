@@ -2,7 +2,6 @@ import { Suspense, useEffect } from 'react';
 import type { ProjectMeta } from '../../persist/projectStoreCoordinators';
 import { theme } from '../../theme';
 import { useT } from '../../i18n/locale';
-import { DashboardHeaderLinks } from '../DashboardHeaderLinks';
 import { BrandMark, Icon, OpenChatCutWordmark } from '../icons';
 import { bindAction } from '../../shortcuts/actionRegistry';
 // Opened on demand, so they load on demand — see dashboardDialogs.tsx.
@@ -62,7 +61,6 @@ export function DashboardTitlebarContent({ model }: { model: DashboardModel }) {
       <OpenChatCutWordmark />
       <span style={{ color: theme.textDim, fontSize: 13 }}>{t('· My Projects')}</span>
       <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 2 }}>
-        <DashboardHeaderLinks />
         <button onClick={() => model.setDialog('mcp', true)} data-tip={t('External agents (MCP)')} aria-label={t('External agents (MCP)')} className="cc-header-btn cc-tip cc-tip-r" style={settingsBtn}><Icon name="plug" size={16} /></button>
         <button onClick={() => model.setDialog('shortcuts', true)} data-tip={t('Edit keyboard shortcuts')} aria-label={t('Edit keyboard shortcuts')} className="cc-header-btn cc-tip cc-tip-r" style={settingsBtn}><Icon name="keyboard" size={16} /></button>
         <button onClick={() => model.setDialog('settings', true)} data-tip={t('Settings · API Keys')} aria-label={t('Settings · API Keys')} className="cc-header-btn cc-tip cc-tip-r" style={settingsBtn}><Icon name="sliders" size={16} /></button>
