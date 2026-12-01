@@ -116,7 +116,7 @@ export interface ServerRunController {
   readonly stop: () => void;
 }
 
-export type ServerRunBackend = 'api' | 'codex' | 'copilot' | 'claude-code';
+export type ServerRunBackend = 'api' | 'codex' | 'copilot' | 'claude-code' | 'muse';
 
 export interface ServerRunPayload {
   readonly projectId: string;
@@ -137,7 +137,7 @@ export interface ServerRunPayload {
   readonly maxAcceptanceIterations: number;
   readonly externalSessionId?: string;
   readonly openAiApiMode?: string;
-  /** claude-code only: the composer's auto-apply state, enforced on that turn's MCP server. */
+  /** claude-code / muse only: the composer's auto-apply state, enforced on that turn's MCP server. */
   readonly approvalMode?: 'manual' | 'auto';
 }
 

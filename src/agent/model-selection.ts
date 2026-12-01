@@ -1,6 +1,7 @@
 import type { CodexAgentModel, CodexAgentStatus } from '../../shared/codex-agent';
 import type { CopilotAgentModel, CopilotAgentStatus } from '../../shared/copilot-agent';
 import type { ClaudeCodeAgentModel, ClaudeCodeAgentStatus } from '../../shared/claude-code-agent';
+import type { MuseAgentModel, MuseAgentStatus } from '../../shared/muse-agent';
 import { loadAgentModelPref, saveAgentModelPref } from '../persist/sessionPrefs';
 import {
   LLM_PROVIDER_PRESETS,
@@ -30,7 +31,7 @@ interface KeyStateLike {
 
 export interface AgentModelChoice {
   readonly id: string;
-  readonly backend: 'api' | 'codex' | 'copilot' | 'claude-code';
+  readonly backend: 'api' | 'codex' | 'copilot' | 'claude-code' | 'muse';
   readonly provider: LlmProvider;
   readonly providerLabel: string;
   readonly model: string;
@@ -63,6 +64,10 @@ let copilotDiscoveredModels: readonly CopilotAgentModel[] = [];
 let claudeCodeStatus: ClaudeCodeAgentStatus | null = null;
 let claudeCodeSavedModel = '';
 let claudeCodeDiscoveredModels: readonly ClaudeCodeAgentModel[] = [];
+let museModelChoices: readonly AgentModelChoice[] = [];
+let museStatus: MuseAgentStatus | null = null;
+let museSavedModel = '';
+let museDiscoveredModels: readonly MuseAgentModel[] = [];
 const listeners = new Set<() => void>();
 
 function emit(): void {
@@ -134,6 +139,7 @@ function allChoices(): readonly AgentModelChoice[] {
     ...codexModelChoices,
     ...copilotModelChoices,
     ...claudeCodeModelChoices,
+    ...museModelChoices,
   ];
 }
 function rebuildClaudeCodeChoices(): void {
@@ -153,6 +159,31 @@ function rebuildClaudeCodeChoices(): void {
       backend: 'claude-code',
       provider: 'anthropic',
       providerLabel: 'Claude Code',
+      model: entry.id,
+      ...(requested ? { requestModel: entry.id } : {}),
+      capabilities: modelCapabilities(identity),
+    };
+  });
+}
+function rebuildMuseChoices(): void {
+  if (!museStatus?.installed || museStatus.account?.loggedIn !== true) {
+    museModelChoices = [];
+    return;
+  }
+  const savedModel = museSavedModel.trim();
+  const entries = museDiscoveredModels.length > 0
+    ? museDiscoveredModels
+    : (savedModel ? [{ id: savedModel, label: savedModel, isDefault: false }] : []);
+  museModelChoices = entries.map((entry) => {
+    const requested = entry.id === museSavedModel;
+    const identity: ModelIdentity = { backend: 'muse', provider: 'meta', modelId: entry.id };
+    return {
+      id: `muse:${entry.id}`,
+      backend: 'muse',
+      // No Meta API preset exists; this field is only a catalog namespace for
+      // non-API backends and is never used to build an API request.
+      provider: 'meta' as LlmProvider,
+      providerLabel: 'Muse',
       model: entry.id,
       ...(requested ? { requestModel: entry.id } : {}),
       capabilities: modelCapabilities(identity),
@@ -247,9 +278,11 @@ export function applyAgentModelStatus(
   copilotSavedModel = models.COPILOT_MODEL?.trim() ?? copilotSavedModel;
   copilotSavedReasoningEffort = models.COPILOT_REASONING_EFFORT?.trim() ?? copilotSavedReasoningEffort;
   claudeCodeSavedModel = models.CLAUDE_CODE_MODEL?.trim() ?? claudeCodeSavedModel;
+  museSavedModel = models.MUSE_MODEL?.trim() ?? museSavedModel;
   rebuildCodexChoices();
   rebuildCopilotChoices();
   rebuildClaudeCodeChoices();
+  rebuildMuseChoices();
   const choices = allChoices();
   const initialApiId = chooseInitialApiId(apiModelChoices, models);
   const preferred = loadAgentModelPref();
@@ -257,7 +290,7 @@ export function applyAgentModelStatus(
     : choices.some((choice) => choice.id === snapshot.activeId) ? snapshot.activeId : '';
   commitChoices(
     choices,
-    preserved || codexModelChoices[0]?.id || claudeCodeModelChoices[0]?.id || initialApiId || choices[0]?.id || '',
+    preserved || codexModelChoices[0]?.id || claudeCodeModelChoices[0]?.id || museModelChoices[0]?.id || initialApiId || choices[0]?.id || '',
     true,
     apiModelChoices.find((choice) => choice.id === initialApiId),
   );
@@ -324,6 +357,22 @@ export function applyClaudeCodeAgentStatus(
   const preserved = choices.some((choice) => choice.id === preferred) ? preferred
     : choices.some((choice) => choice.id === snapshot.activeId) ? snapshot.activeId : '';
   commitChoices(choices, preserved || claudeCodeModelChoices[0]?.id || choices[0]?.id || '', true);
+}
+
+export function applyMuseAgentStatus(
+  status: MuseAgentStatus,
+  savedModel?: string,
+  discoveredModels?: readonly MuseAgentModel[],
+): void {
+  museStatus = status;
+  museSavedModel = savedModel?.trim() ?? museSavedModel;
+  if (discoveredModels) museDiscoveredModels = discoveredModels;
+  rebuildMuseChoices();
+  const choices = allChoices();
+  const preferred = loadAgentModelPref();
+  const preserved = choices.some((choice) => choice.id === preferred) ? preferred
+    : choices.some((choice) => choice.id === snapshot.activeId) ? snapshot.activeId : '';
+  commitChoices(choices, preserved || museModelChoices[0]?.id || choices[0]?.id || '', true);
 }
 
 export function getAgentModelSnapshot(): AgentModelSnapshot {

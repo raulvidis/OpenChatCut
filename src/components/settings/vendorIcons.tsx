@@ -32,7 +32,7 @@ export type VendorId =
   | 'ollama' | 'lmstudio' | 'xiaomi' | 'minimax' | 'elevenlabs'
   | 'assemblyai' | 'deepgram' | 'groq' | 'cartesia' | 'e2b' | 'r2' | 'localdisk' | 'localasr'
   | 'stepfun' | 'byteplus'
-  | 'vision' | 'proxy' | 'xai' | 'xai-oauth' | 'copilot' | 'ofox' | 'agnes';
+  | 'vision' | 'proxy' | 'xai' | 'xai-oauth' | 'copilot' | 'ofox' | 'agnes' | 'muse';
 
 interface SvgIcon {
   readonly svg: string;
@@ -83,6 +83,7 @@ const MONOGRAMS: Partial<Record<VendorId, { bg: string; mono: string; fg?: strin
   cheaperinference: { bg: '#0B1F17', mono: 'CI', fg: '#34D399' }, // Cheaper Inference gateway, no official SVG vendored yet
   runcrate: { bg: '#111111', mono: 'RC', fg: '#f7f7f8' }, // Runcrate, no official SVG vendored yet
   agnes: { bg: '#6366F1', mono: 'Ag', fg: '#ffffff' },
+  muse: { bg: '#1B3A5C', mono: 'M', fg: '#f7f7f8' }, // Muse (Meta), no official SVG vendored yet
 };
 
 interface VendorIconProps {

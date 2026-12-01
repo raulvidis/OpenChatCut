@@ -8,7 +8,15 @@ import codexPng from '../../../assets/vendor-icons/codex-color.png';
 import copilotSvg from '../../../assets/vendor-icons/copilot.svg?raw';
 import claudeSvg from '../../../assets/vendor-icons/claude-color.svg';
 
-function ChoiceLogo({ backend }: { backend: 'api' | 'codex' | 'copilot' | 'claude-code' }) {
+function ChoiceLogo({ backend }: { backend: 'api' | 'codex' | 'copilot' | 'claude-code' | 'muse' }) {
+  if (backend === 'muse') {
+    return (
+      <span aria-hidden
+        style={{ width: 18, height: 18, borderRadius: 5, flex: '0 0 auto', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#1B3A5C', border: `0.5px solid ${theme.borderLight}`, color: '#f7f7f8', fontSize: 11, fontWeight: 700 }}>
+        M
+      </span>
+    );
+  }
   if (backend === 'copilot') {
     return (
       <span

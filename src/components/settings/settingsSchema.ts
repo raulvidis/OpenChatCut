@@ -12,6 +12,7 @@ import {
 import type { CodexAgentStatus } from '../../../shared/codex-agent';
 import type { CopilotAgentStatus } from '../../../shared/copilot-agent';
 import type { ClaudeCodeAgentStatus } from '../../../shared/claude-code-agent';
+import type { MuseAgentStatus } from '../../../shared/muse-agent';
 import {
   directory,
   secret,
@@ -179,6 +180,7 @@ export function vendorConfigured(
   codexStatus?: CodexAgentStatus | null,
   copilotStatus?: CopilotAgentStatus | null,
   claudeCodeStatus?: ClaudeCodeAgentStatus | null,
+  museStatus?: MuseAgentStatus | null,
 ): boolean {
   if (page.connection === 'codex') {
     return Boolean(codexStatus?.installed && codexStatus.account?.type === 'chatgpt');
@@ -188,6 +190,9 @@ export function vendorConfigured(
   }
   if (page.connection === 'claude-code') {
     return Boolean(claudeCodeStatus?.installed && claudeCodeStatus.account?.loggedIn);
+  }
+  if (page.connection === 'muse') {
+    return Boolean(museStatus?.installed && museStatus.account?.loggedIn);
   }
   if (page.connection === 'xai-oauth') {
     return Boolean(status?.keys?.LLM_XAI_OAUTH_API_KEY?.configured);
@@ -208,10 +213,11 @@ export function groupConfigured(
   codexStatus?: CodexAgentStatus | null,
   copilotStatus?: CopilotAgentStatus | null,
   claudeCodeStatus?: ClaudeCodeAgentStatus | null,
+  museStatus?: MuseAgentStatus | null,
 ): boolean {
   if (group.key === 'llm' || group.key === 'proxy') {
     return group.vendors.some((page) =>
-      vendorConfigured(status, page, codexStatus, copilotStatus, claudeCodeStatus));
+      vendorConfigured(status, page, codexStatus, copilotStatus, claudeCodeStatus, museStatus));
   }
   return status ? Boolean(status.caps[group.key]) : false;
 }
@@ -223,11 +229,12 @@ export function categoryGroupStats(
   codexStatus?: CodexAgentStatus | null,
   copilotStatus?: CopilotAgentStatus | null,
   claudeCodeStatus?: ClaudeCodeAgentStatus | null,
+  museStatus?: MuseAgentStatus | null,
 ): { done: number; total: number } {
   return {
     done: category.groups
       .filter((group) =>
-        groupConfigured(status, group, codexStatus, copilotStatus, claudeCodeStatus)).length,
+        groupConfigured(status, group, codexStatus, copilotStatus, claudeCodeStatus, museStatus)).length,
     total: category.groups.length,
   };
 }

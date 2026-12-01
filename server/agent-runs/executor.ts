@@ -87,13 +87,13 @@ export interface ServerRunInput {
   readonly origin: string;
   readonly tools: readonly AgentToolSchema[];
   readonly instructions?: string;
-  /** claude-code only: enforced on that turn's own MCP server, not a model choice. */
+  /** claude-code / muse only: enforced on that turn's own MCP server, not a model choice. */
   readonly approvalMode?: 'manual' | 'auto';
 }
 
 /** Narrow a persisted or request-supplied backend string to the known set. */
 export function serverRunBackend(value: unknown): ModelBackend {
-  return value === 'codex' || value === 'copilot' || value === 'claude-code' ? value : 'api';
+  return value === 'codex' || value === 'copilot' || value === 'claude-code' || value === 'muse' ? value : 'api';
 }
 
 type ServerTurnInput = Omit<ServerContextInput, 'schemas'> & {
@@ -268,7 +268,12 @@ async function createExecutionPlan(run: ServerRun, input: ServerRunInput) {
   const requested = resolveServerRunToolCatalog(input.tools, run.askOnly);
   const capabilities = backend === 'copilot'
     ? await resolveCopilotRunCapabilities(provider, input.model)
-    : resolveServerRunCapabilities(provider, backend, input.model);
+    : backend === 'muse'
+      ? resolveModelCapabilities(
+        { backend: 'muse', provider: 'meta', modelId: input.model },
+        parseModelCapabilityOverrides(getKey(MODEL_CAPABILITY_OVERRIDES_KEY)),
+      )
+      : resolveServerRunCapabilities(provider, backend, input.model);
   const basePrompt = buildServerRunPrompt({
     ...input,
     projectId: run.projectId,
@@ -316,7 +321,7 @@ async function createExecutionPlan(run: ServerRun, input: ServerRunInput) {
     maxInputTokens,
     activation,
     prompt,
-    model: backend === 'codex' || backend === 'copilot' || backend === 'claude-code'
+    model: backend === 'codex' || backend === 'copilot' || backend === 'claude-code' || backend === 'muse'
       ? undefined
       : createServerLanguageModel(
           provider,
@@ -362,6 +367,9 @@ async function executeRunTurns(
         : plan.backend === 'claude-code'
           ? (async () => (await import('./claude-code-turn'))
             .executeServerClaudeCodeTurn(subprocessTurnInput))()
+          : plan.backend === 'muse'
+            ? (async () => (await import('./muse-turn'))
+              .executeServerMuseTurn(subprocessTurnInput))()
           : plan.backend === 'copilot'
             ? (async () => (await import('./copilot-turn')).executeServerCopilotTurn({
               ...subprocessTurnInput,

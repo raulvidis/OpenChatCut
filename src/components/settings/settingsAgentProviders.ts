@@ -107,6 +107,22 @@ const CLAUDE_CODE_PAGE: SettingsVendorPage = {
   ],
 };
 
+const MUSE_PAGE: SettingsVendorPage = {
+  key: 'llm/muse',
+  vendor: 'muse',
+  title: 'Meta · Muse',
+  connection: 'muse',
+  note: 'Sign in with Muse; the Muse CLI manages credentials and renewal. OpenChatCut never reads or displays credentials.'
+    + 'After signing in by running muse login in a terminal, click "Recheck".',
+  fields: [
+    {
+      name: 'MUSE_MODEL', label: 'Muse model', kind: 'text',
+      defaultLabel: 'Muse default model', discoverableModel: true,
+      note: 'After signing in, choose from the available models or enter a model ID manually (e.g. muse-wonder-1.0).',
+    },
+  ],
+};
+
 const XAI_OAUTH_PAGE: SettingsVendorPage = {
   key: 'llm/xai-oauth', vendor: 'xai-oauth', title: 'xAI · Grok (Subscription sign-in)',
   connection: 'xai-oauth',
@@ -126,7 +142,7 @@ const AGENT_VENDOR_PAGES: readonly SettingsVendorPage[] = LLM_PROVIDER_PRESETS.f
   if (preset.id === 'xai-oauth') return [XAI_OAUTH_PAGE];
   if (preset.id === 'ofox') return [];
   const page = llmPage(preset);
-  if (preset.id === 'anthropic') return [page, CLAUDE_CODE_PAGE];
+  if (preset.id === 'anthropic') return [page, CLAUDE_CODE_PAGE, MUSE_PAGE];
   if (preset.id !== 'openai') return [page];
   return OFOX_PRESET
     ? [page, CODEX_PAGE, llmPage(OFOX_PRESET), COPILOT_PAGE]

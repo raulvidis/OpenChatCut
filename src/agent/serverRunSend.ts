@@ -113,8 +113,9 @@ async function prepareServerRunPayload(
     || (choice.backend !== 'api'
       && choice.backend !== 'codex'
       && choice.backend !== 'copilot'
-      && choice.backend !== 'claude-code')) {
-    environment.appendMessage({ role: 'error', text: 'Server-side runs only support configured API / Codex / Copilot / Claude Code models.' });
+      && choice.backend !== 'claude-code'
+      && choice.backend !== 'muse')) {
+    environment.appendMessage({ role: 'error', text: 'Server-side runs only support configured API / Codex / Copilot / Claude Code / Muse models.' });
     return null;
   }
   return buildPreparedServerRun({

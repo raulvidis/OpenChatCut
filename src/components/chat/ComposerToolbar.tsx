@@ -12,7 +12,7 @@ export type ComposerPopover =
 
 interface ToolbarProps {
   mode: ChatMode;
-  activeModel?: { providerLabel: string; model: string; backend: 'api' | 'codex' | 'copilot' | 'claude-code' };
+  activeModel?: { providerLabel: string; model: string; backend: 'api' | 'codex' | 'copilot' | 'claude-code' | 'muse' };
   contextLabel: string;
   contextTitle: string;
   contextNearLimit: boolean;
@@ -81,6 +81,8 @@ export function ComposerToolbar({
               src={activeModel.backend === 'codex' ? codexPng : claudeSvg}
               alt="" aria-hidden style={{ width: 15, height: 15, borderRadius: 4, objectFit: 'contain', flex: '0 0 auto' }}
             />
+          ) : activeModel?.backend === 'muse' ? (
+            <span aria-hidden style={{ width: 15, height: 15, borderRadius: 4, flex: '0 0 auto', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: '#1B3A5C', color: '#f7f7f8', fontSize: 9, fontWeight: 700 }}>M</span>
           ) : activeModel?.backend === 'copilot' ? (
             // Static codebase asset, non-user input — inlined so it inherits currentColor.
             <span aria-hidden dangerouslySetInnerHTML={{ __html: copilotSvg }}

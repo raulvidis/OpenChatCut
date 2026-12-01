@@ -11,6 +11,8 @@ import { copilotReasoningOptions } from './copilotReasoning';
 import type { CopilotSettingsController } from './useCopilotSettings';
 import type { ClaudeCodeSettingsController } from './useClaudeCodeSettings';
 import { ClaudeCodeVendorPane } from './ClaudeCodeVendorPane';
+import type { MuseSettingsController } from './useMuseSettings';
+import { MuseVendorPane } from './MuseVendorPane';
 import { shouldRenderModelPicker } from './codexReasoning';
 import { llmProviderConfigNames, normalizeLlmProvider } from '../../../shared/llm-providers';
 import { MODEL_CAPABILITY_OVERRIDES_KEY } from '../../../shared/model-capabilities';
@@ -45,6 +47,7 @@ export interface FieldCtx {
   codex: CodexSettingsController;
   copilot: CopilotSettingsController;
   claudeCode: ClaudeCodeSettingsController;
+  muse: MuseSettingsController;
   /** Re-read /api/keys and push the result to the agent runtime (used by connection-style pages after login/logout). */
   refreshStatus: () => Promise<void>;
   /** Show another settings page, addressed by its vendor key (e.g. 'local/asr'). */
@@ -84,10 +87,16 @@ export function VendorPane({ page, hint, ctx }: {
       {page.fields.map((field) => <FieldRow key={field.name} field={field} ctx={ctx} />)}
     </ClaudeCodeVendorPane>
   );
+  if (page.connection === 'muse') return (
+    <MuseVendorPane page={page} hint={hint} ctx={ctx} rawOverrides={capabilityOverridesValue(ctx)}
+      onOverridesChange={(value) => ctx.onStage(CAPABILITY_OVERRIDE_FIELD, value)}>
+      {page.fields.map((field) => <FieldRow key={field.name} field={field} ctx={ctx} />)}
+    </MuseVendorPane>
+  );
   if (page.connection === 'xai-oauth') return <XaiOauthVendorPane page={page} hint={hint} ctx={ctx} />;
   if (page.key === 'llm/vision') return <VisionModelPane />;
   if (page.kind === 'local-models') return <LocalModelsPane page={page} fields={page.fields} ctx={ctx} />;
-  const on = vendorConfigured(ctx.status, page, ctx.codex.status, ctx.copilot.status, ctx.claudeCode.status);
+  const on = vendorConfigured(ctx.status, page, ctx.codex.status, ctx.copilot.status, ctx.claudeCode.status, ctx.muse.status);
   return (
     <div style={pane}>
       <div>
@@ -305,7 +314,9 @@ export function FieldRow({ field, ctx }: { field: SettingsField; ctx: FieldCtx }
       ? ctx.copilot.models.filter((model) => model.supportsTools).map((model) => model.id)
       : field.name === 'CLAUDE_CODE_MODEL'
         ? ctx.claudeCode.models.map((model) => model.id)
-        : field.discoverableModel ? ctx.modelOptions[field.name] ?? [] : [];
+        : field.name === 'MUSE_MODEL'
+          ? ctx.muse.models.map((model) => model.id)
+          : field.discoverableModel ? ctx.modelOptions[field.name] ?? [] : [];
   const options = field.name === 'CODEX_REASONING_EFFORT'
     ? codexReasoningOptions(ctx, (effort) => effort
       ? t('Model default ({name})', { name: effort })
@@ -333,7 +344,8 @@ export function FieldRow({ field, ctx }: { field: SettingsField; ctx: FieldCtx }
           ? <ModelInput field={field} shown={shown} models={discovered} reveal={reveal}
               loading={(field.name === 'CODEX_MODEL' && ctx.codex.modelBusy)
                 || (field.name === 'COPILOT_MODEL' && ctx.copilot.modelBusy)
-                || (field.name === 'CLAUDE_CODE_MODEL' && ctx.claudeCode.modelBusy)}
+                || (field.name === 'CLAUDE_CODE_MODEL' && ctx.claudeCode.modelBusy)
+                || (field.name === 'MUSE_MODEL' && ctx.muse.modelBusy)}
               configured={configured} stagedClear={stagedClear} onStage={onStage} />
           : field.kind === 'select'
           ? <SelectInput field={field} status={status} shown={shown} options={options} onStage={onStage} />

@@ -26,6 +26,8 @@ export function resolveRunExecution(
     ? { provider: 'openai', model: '' }
     : backend === 'claude-code'
       ? { provider: 'anthropic', model: '' }
+      : backend === 'muse'
+        ? { provider: 'meta', model: '' }
       : backend === 'copilot'
         ? { provider: copilotProviderForModel(requestedModel), model: '' }
         : resolveLlmProviderConfig(requireLlmProvider(
@@ -53,7 +55,7 @@ export function resolveRunExecution(
     origin,
     tools,
     instructions: input.instructions,
-    ...(backend === 'claude-code' && (body.approvalMode === 'auto' || body.approvalMode === 'manual')
+    ...((backend === 'claude-code' || backend === 'muse') && (body.approvalMode === 'auto' || body.approvalMode === 'manual')
       ? { approvalMode: body.approvalMode } : {}),
   };
 }
@@ -81,6 +83,8 @@ export function runRequestDigests(
         ? { backend: execution.backend, reasoningEffort: execution.reasoningEffort ?? null } : {}),
       ...(execution.backend === 'claude-code'
         ? { approvalMode: execution.approvalMode ?? null } : {}),
+      ...(execution.backend === 'muse'
+        ? { backend: execution.backend, approvalMode: execution.approvalMode ?? null } : {}),
       openAiApiMode: execution.openAiApiMode,
       cacheMode: execution.cacheMode,
       maxOutputTokens: execution.maxOutputTokens,

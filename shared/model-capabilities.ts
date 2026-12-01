@@ -2,12 +2,14 @@ import modelsDevCatalog from '../assets/model-capabilities/models-dev.json' with
 import { LLM_PROVIDER_PRESETS, type LlmProvider } from './llm-providers.js';
 
 export const MODEL_CAPABILITY_OVERRIDES_KEY = 'AGENT_MODEL_CAPABILITY_OVERRIDES';
-export type ModelBackend = 'api' | 'codex' | 'copilot' | 'claude-code';
+export type ModelBackend = 'api' | 'codex' | 'copilot' | 'claude-code' | 'muse';
+/** Muse models are Meta models; there is no Meta API preset, so this is a catalog-namespace only. */
+export type ModelProvider = LlmProvider | 'meta';
 export type ModelCapabilitySource = 'catalog' | 'provider-fallback' | 'settings-override';
 
 export interface ModelIdentity {
   readonly backend: ModelBackend;
-  readonly provider: LlmProvider;
+  readonly provider: ModelProvider;
   readonly modelId: string;
 }
 
@@ -59,7 +61,7 @@ const CAPABILITY_FIELDS = [
   'supportsImages', 'supportsReasoning', 'reasoningEfforts', 'defaultReasoningEffort',
 ] as const;
 const ALLOWED_FIELDS = new Set(['backend', 'provider', 'modelId', ...CAPABILITY_FIELDS]);
-const PROVIDERS = new Set<string>(LLM_PROVIDER_PRESETS.map((preset) => preset.id));
+const PROVIDERS = new Set<string>([...LLM_PROVIDER_PRESETS.map((preset) => preset.id), 'meta']);
 // Fallback for models missing from the catalog. Grounded in the catalog
 // itself (569 entries at the time of writing): mean context ≈ 415k
 // (median 256k, only 4% ≤ 8k) and median output 65k — so the previous
@@ -83,12 +85,27 @@ const CLAUDE_CODE_BUILTIN_OVERRIDES: readonly ModelCapabilityOverride[] = [
   modelId,
   maxOutputTokens: CLAUDE_CODE_MAX_OUTPUT_TOKENS,
 }));
+// Muse models are absent from the catalog; the ACP host accepts images and
+// Muse executes tools itself, so both are known-true rather than fallback-false.
+const MUSE_BUILTIN_OVERRIDES: readonly ModelCapabilityOverride[] = [
+  'muse-wonder-1.0', 'muse-ember-1.0', 'muse-spark-1.3', 'muse-spark-1.2',
+].map((modelId) => ({
+  backend: 'muse' as const,
+  provider: 'meta' as const,
+  modelId,
+  supportsTools: true,
+  supportsImages: true,
+}));
+const BUILTIN_OVERRIDES: readonly ModelCapabilityOverride[] = [
+  ...CLAUDE_CODE_BUILTIN_OVERRIDES, ...MUSE_BUILTIN_OVERRIDES,
+];
 const catalogProviders = modelsDevCatalog.providers as unknown as Partial<
   Record<LlmProvider, Readonly<Record<string, CatalogModel>>>
 >;
 
 /** Subscription and gateway models reuse their known upstream catalog entries. */
-function catalogProviderId(provider: LlmProvider, modelId?: string): LlmProvider {
+function catalogProviderId(provider: ModelProvider, modelId?: string): LlmProvider {
+  if (provider === 'meta') return 'anthropic';
   if (provider === 'cheaperinference' && modelId) {
     const providers = [copilotProviderForModel(modelId), ...Object.keys(catalogProviders) as LlmProvider[]];
     // Exact ids win over snapshot prefixes, including non-Copilot model families.
@@ -119,7 +136,7 @@ function parseIdentity(value: Record<string, unknown>): ModelIdentity {
   const backend = value.backend;
   const provider = value.provider;
   const modelId = typeof value.modelId === 'string' ? value.modelId.trim() : '';
-  if (backend !== 'api' && backend !== 'codex' && backend !== 'copilot' && backend !== 'claude-code') {
+  if (backend !== 'api' && backend !== 'codex' && backend !== 'copilot' && backend !== 'claude-code' && backend !== 'muse') {
     throw new Error('Invalid model capability backend.');
   }
   if (typeof provider !== 'string' || !PROVIDERS.has(provider)) throw new Error('Invalid model capability provider.');
@@ -127,13 +144,17 @@ function parseIdentity(value: Record<string, unknown>): ModelIdentity {
   if (backend === 'claude-code' && provider !== 'anthropic') {
     throw new Error('Claude Code capabilities require the Anthropic provider.');
   }
+  if (backend === 'muse' && provider !== 'meta') {
+    throw new Error('Muse capabilities require the Meta provider.');
+  }
+  if (provider === 'meta' && backend !== 'muse') throw new Error('Meta provider requires the Muse backend.');
   if (!modelId || modelId.length > 256 || [...modelId].some((ch) => {
     const code = ch.charCodeAt(0);
     return code < 0x20 || code === 0x7f;
   })) {
     throw new Error('Invalid model capability model ID.');
   }
-  return { backend, provider: provider as LlmProvider, modelId };
+  return { backend, provider: provider as ModelProvider, modelId };
 }
 
 function parseEfforts(value: unknown): readonly string[] | undefined {
@@ -276,7 +297,7 @@ export function resolveModelCapabilities(
     })();
   // User settings override wins; the built-in table only fills gaps.
   const userOverride = findModelCapabilityOverride(records, identity);
-  const builtinOverride = findModelCapabilityOverride(CLAUDE_CODE_BUILTIN_OVERRIDES, identity);
+  const builtinOverride = findModelCapabilityOverride(BUILTIN_OVERRIDES, identity);
   const override = userOverride || builtinOverride
     ? { ...builtinOverride, ...userOverride } as ModelCapabilityOverride
     : undefined;
