@@ -124,12 +124,30 @@ export async function runMuseTurn(
   let sessionId = '';
   let replaying = false;
   let sawPromptResult = false;
-  const send = (method: string, params: unknown): Promise<Record<string, unknown>> => {
-    const id = nextId++;
-    child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', id, method, params })}\n`);
-    return new Promise((resolve, reject) => pending.set(id, { resolve, reject }));
+  // Once the process is gone (abort, exit, spawn error, stdout closed) no reply
+  // can ever arrive, so every in-flight request must be rejected right away —
+  // otherwise the awaiting turn hangs forever and the chat stays "thinking".
+  let ended: Error | null = null;
+  const failPending = (error: Error) => {
+    if (!ended) ended = error;
+    for (const entry of pending.values()) entry.reject(error);
+    pending.clear();
   };
-  const onAbort = () => { rl.close(); child.stdout.destroy(); child.stderr.destroy(); killTurnTree(child); };
+  // Writing to a dead child's stdin raises EPIPE asynchronously; it is handled by failPending.
+  child.stdin.on('error', () => {});
+  child.on('error', (error) => failPending(new MuseProcessError(error.message)));
+  child.on('exit', () => failPending(new MuseProcessError(stderrTail.trim() || 'Muse process ended.')));
+  const send = (method: string, params: unknown): Promise<Record<string, unknown>> => {
+    if (ended) return Promise.reject(ended);
+    const id = nextId++;
+    const reply = new Promise<Record<string, unknown>>((resolve, reject) => pending.set(id, { resolve, reject }));
+    child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', id, method, params })}\n`);
+    return reply;
+  };
+  const onAbort = () => {
+    failPending(new MuseProcessError('Muse turn was aborted.'));
+    rl.close(); child.stdout.destroy(); child.stderr.destroy(); killTurnTree(child);
+  };
   signal.addEventListener('abort', onAbort, { once: true });
   const readLoop = (async () => {
     for await (const rawLine of rl) {
@@ -162,7 +180,7 @@ export async function runMuseTurn(
         if (update) for (const event of translateMuseUpdate(update)) emit(event);
       }
     }
-  })();
+  })().finally(() => failPending(new MuseProcessError(stderrTail.trim() || 'Muse process closed its output.')));
   try {
     await send('initialize', { protocolVersion: 1, clientCapabilities: { fs: { readTextFile: false, writeTextFile: false }, terminal: false }, clientInfo: { name: 'openchatcut', version: '0.1' } });
     child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', method: 'initialized', params: {} })}\n`);
@@ -194,11 +212,10 @@ export async function runMuseTurn(
     }
   } finally {
     signal.removeEventListener('abort', onAbort);
-    for (const entry of pending.values()) entry.reject(new Error('Muse process ended.'));
-    pending.clear();
+    failPending(new MuseProcessError('Muse process ended.'));
     rl.close();
     child.stdout.destroy(); child.stderr.destroy();
-    if (!child.killed) child.kill();
+    if (child.exitCode === null && !child.killed) child.kill();
     await readLoop.catch(() => {});
     void sawPromptResult;
   }

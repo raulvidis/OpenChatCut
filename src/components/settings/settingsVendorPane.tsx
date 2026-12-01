@@ -75,23 +75,13 @@ export function VendorPane({ page, hint, ctx }: {
 }) {
   const t = useT();
   if (page.connection === 'codex') return <CodexVendorPane page={page} hint={hint} ctx={ctx} />;
-  if (page.connection === 'copilot') return (
-    <CopilotVendorPane page={page} hint={hint} ctx={ctx} rawOverrides={capabilityOverridesValue(ctx)}
+  const agentPanes: Partial<Record<string, typeof MuseVendorPane>> = { copilot: CopilotVendorPane, 'claude-code': ClaudeCodeVendorPane, muse: MuseVendorPane };
+  const AgentPane = agentPanes[page.connection ?? ''];
+  if (AgentPane) return (
+    <AgentPane page={page} hint={hint} ctx={ctx} rawOverrides={capabilityOverridesValue(ctx)}
       onOverridesChange={(value) => ctx.onStage(CAPABILITY_OVERRIDE_FIELD, value)}>
       {page.fields.map((field) => <FieldRow key={field.name} field={field} ctx={ctx} />)}
-    </CopilotVendorPane>
-  );
-  if (page.connection === 'claude-code') return (
-    <ClaudeCodeVendorPane page={page} hint={hint} ctx={ctx} rawOverrides={capabilityOverridesValue(ctx)}
-      onOverridesChange={(value) => ctx.onStage(CAPABILITY_OVERRIDE_FIELD, value)}>
-      {page.fields.map((field) => <FieldRow key={field.name} field={field} ctx={ctx} />)}
-    </ClaudeCodeVendorPane>
-  );
-  if (page.connection === 'muse') return (
-    <MuseVendorPane page={page} hint={hint} ctx={ctx} rawOverrides={capabilityOverridesValue(ctx)}
-      onOverridesChange={(value) => ctx.onStage(CAPABILITY_OVERRIDE_FIELD, value)}>
-      {page.fields.map((field) => <FieldRow key={field.name} field={field} ctx={ctx} />)}
-    </MuseVendorPane>
+    </AgentPane>
   );
   if (page.connection === 'xai-oauth') return <XaiOauthVendorPane page={page} hint={hint} ctx={ctx} />;
   if (page.key === 'llm/vision') return <VisionModelPane />;
