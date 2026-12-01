@@ -52,7 +52,7 @@ export function applyLiveModels(models: Record<string, string>): void {
 // Which vendors light up a capability: `arg` is the EXACT tool-arg value that selects
 // the vendor (and what PREFERRED_*_VENDOR stores); `need` = OR of AND-groups of key
 // names (mirrors keystore computeCaps). An empty AND-group marks a keyless local provider.
-interface ProviderRow { label: string; arg: string; argKey: 'model' | 'provider'; need: string[][] }
+interface ProviderRow { label: string; arg: string; argKey: 'model' | 'provider' | 'platforms'; need: string[][] }
 const CAP_PROVIDERS: Partial<Record<CapabilityKey, ProviderRow[]>> = {
   transcription: [
     { label: 'AssemblyAI', arg: 'assemblyai', argKey: 'provider', need: [['ASSEMBLYAI_API_KEY']] },
