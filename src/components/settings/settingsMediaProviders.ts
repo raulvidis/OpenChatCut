@@ -26,6 +26,7 @@ const COMMON_TRANSCRIPTION_FIELDS: readonly SettingsField[] = [
       { value: 'de', label: 'German (de)' },
       { value: 'ru', label: 'Russian (ru)' },
       { value: 'pt', label: 'Portuguese (pt)' },
+      { value: 'ro', label: 'Romanian (ro)' },
     ],
   },
   {

@@ -3,7 +3,9 @@ import type { IncomingMessage } from 'node:http';
 import {
   BUILTIN_APPROVAL_MODE_HEADER,
   BUILTIN_CLIENT_HEADER,
+  BUILTIN_TURN_HEADER,
   builtinApprovalMode,
+  builtinTurnId,
 } from './builtin-approval-mode.ts';
 import { claudeCodeMcpConfig } from '../claude-code/turn-runner.ts';
 
@@ -88,4 +90,17 @@ assert.equal(builtinApprovalMode(request(autoHeaders)), 'auto',
 assert.equal(builtinApprovalMode(request(legacy)), null,
   'a run without a declared mode leaves begin_edit_session to the model, as before');
 
-console.log('builtin-approval-mode.verify: built-in auto-apply override and third-party isolation passed');
+// Muse is a built-in backend too: its auto-apply mode and per-turn id must be honoured.
+const muse = (extra: Record<string, string>): Record<string, string> => ({
+  [BUILTIN_CLIENT_HEADER]: 'muse-builtin',
+  ...extra,
+});
+assert.equal(builtinApprovalMode(request(muse({ [BUILTIN_APPROVAL_MODE_HEADER]: 'auto' }))), 'auto',
+  'the Muse backend gets the same auto-apply override as Claude Code');
+assert.equal(builtinTurnId(request(muse({ [BUILTIN_TURN_HEADER]: 'turn-1' }))), 'turn-1',
+  'a Muse transport carries its turn id so the server can release it when the turn ends');
+assert.equal(builtinTurnId(request({ [BUILTIN_TURN_HEADER]: 'turn-1' })), null,
+  'a third-party client cannot claim a built-in turn id');
+assert.equal(builtinTurnId(request(muse({}))), null, 'no turn header means no turn id');
+
+console.log('builtin-approval-mode.verify: built-in auto-apply override, Muse turn ids and third-party isolation passed');

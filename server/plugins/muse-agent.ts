@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { TLSSocket } from 'node:tls';
 import type { Plugin } from 'vite';
@@ -16,6 +17,7 @@ import {
 } from '../muse/installation.ts';
 import { FALLBACK_MUSE_MODELS, listMuseModels } from '../muse/models.ts';
 import { runMuseTurn } from '../muse/turn-runner.ts';
+import { closeMcpSessionsForTurn } from '../external-agent/mcp.ts';
 
 const JSON_BODY_LIMIT = 4 * 1024 * 1024;
 const AUTH_STATUS_TIMEOUT_MS = 8_000;
@@ -220,7 +222,7 @@ async function streamTurn(req: IncomingMessage, res: ServerResponse, body: Recor
   res.once('close', disconnect);
   if (req.aborted || res.destroyed) disconnect();
   try {
-    await runMuseTurn(installation.path, request, mcpUrl, externalMcpToken(), emit, controller.signal);
+    await runMuseTurnReleasingEditor(installation.path, request, mcpUrl, emit, controller.signal);
   } catch {
     emit({ type: 'error', message: 'Muse Code could not run this turn.' });
     emit({ type: 'done' });
@@ -281,5 +283,21 @@ export async function runServerMuseTurn(
 ): Promise<void> {
   const installation = await inspectMuseInstallation();
   if (!installation.path || !installation.supported) throw new HttpError(503, unavailableMessage(installation));
-  await runMuseTurn(installation.path, request, resolveSelfMcpUrl(), externalMcpToken(), emit, signal);
+  await runMuseTurnReleasingEditor(installation.path, request, resolveSelfMcpUrl(), emit, signal);
+}
+
+/** Runs one turn, then closes that turn's MCP transports so its edit sessions never stay locked. */
+async function runMuseTurnReleasingEditor(
+  musePath: string,
+  request: MuseTurnRequest,
+  mcpUrl: string,
+  emit: (event: MuseTurnStreamEvent) => void,
+  signal: AbortSignal,
+): Promise<void> {
+  const turnId = randomUUID();
+  try {
+    await runMuseTurn(musePath, request, mcpUrl, externalMcpToken(), emit, signal, turnId);
+  } finally {
+    closeMcpSessionsForTurn(turnId);
+  }
 }

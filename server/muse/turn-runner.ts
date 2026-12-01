@@ -56,7 +56,7 @@ function record(value: unknown): Record<string, unknown> | null {
 }
 
 /** ACP mcpServers entry for this turn. Exported for verify tests (phase 3). */
-export function museMcpServers(mcpUrl: string, mcpToken: string, approvalMode?: 'manual' | 'auto'): unknown[] {
+export function museMcpServers(mcpUrl: string, mcpToken: string, approvalMode?: 'manual' | 'auto', turnId?: string): unknown[] {
   return [{
     name: MUSE_MCP_SERVER_NAME,
     type: 'http',
@@ -65,6 +65,7 @@ export function museMcpServers(mcpUrl: string, mcpToken: string, approvalMode?: 
       { name: 'Authorization', value: `Bearer ${mcpToken}` },
       { name: 'x-openchatcut-mcp-client', value: 'muse-builtin' },
       ...(approvalMode ? [{ name: 'x-openchatcut-approval-mode', value: approvalMode }] : []),
+      ...(turnId ? [{ name: 'x-openchatcut-turn-id', value: turnId }] : []),
     ],
   }];
 }
@@ -109,6 +110,7 @@ export async function runMuseTurn(
   mcpToken: string,
   emit: (event: MuseTurnStreamEvent) => void,
   signal: AbortSignal,
+  turnId?: string,
 ): Promise<void> {
   if (signal.aborted) return;
   // Muse only loads ACP-supplied MCP servers in a trusted workspace. Trust also
@@ -190,7 +192,7 @@ export async function runMuseTurn(
   try {
     await send('initialize', { protocolVersion: 1, clientCapabilities: { fs: { readTextFile: false, writeTextFile: false }, terminal: false }, clientInfo: { name: 'openchatcut', version: '0.1' } });
     child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', method: 'initialized', params: {} })}\n`);
-    const mcpServers = museMcpServers(mcpUrl, mcpToken, request.approvalMode);
+    const mcpServers = museMcpServers(mcpUrl, mcpToken, request.approvalMode, turnId);
     const systemPrefix = request.system ? `${RUNTIME_RULES}\n\n${request.system}\n\n---\n\n` : `${RUNTIME_RULES}\n\n---\n\n`;
     if (request.sessionId) {
       replaying = true;

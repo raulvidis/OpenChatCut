@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { builtinApprovalMode } from './builtin-approval-mode.ts';
+import { builtinApprovalMode, builtinTurnId } from './builtin-approval-mode.ts';
 import type { ExternalApprovalMode } from '../../src/agent/external-edit-session.ts';
 import { setImmediate as delayImmediate } from 'node:timers/promises';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
@@ -65,6 +65,8 @@ export interface McpSession extends McpBindingSession {
   lastUsed: number;
   /** Non-null only for the built-in Claude Code backend; see builtin-approval-mode.ts. */
   builtinApprovalMode: ExternalApprovalMode | null;
+  /** Per-turn id from a built-in backend; see closeMcpSessionsForTurn. */
+  turnId: string | null;
 }
 
 const sessions = new Map<string, McpSession>();
@@ -270,6 +272,22 @@ function evictSession(
     .catch(() => undefined);
 }
 
+/**
+ * A built-in backend's process is killed when its turn ends, so it never sends
+ * the MCP DELETE that releases its edit sessions; they would stay owned (and
+ * block the project) until the idle limit. Closing the turn's transports here
+ * orphans those sessions so the next turn can recover or discard them.
+ */
+export function closeMcpSessionsForTurn(turnId: string): number {
+  let closed = 0;
+  for (const [id, session] of [...sessions]) {
+    if (session.turnId !== turnId) continue;
+    evictSession(id, 'cancelled', 'The agent turn that owned this MCP transport ended.');
+    closed += 1;
+  }
+  return closed;
+}
+
 export function pruneMcpSessions(now = Date.now()): void {
   for (const [id, session] of sessions) {
     if (now - session.lastUsed > MCP_SESSION_IDLE_LIMIT_MS) {
@@ -359,6 +377,7 @@ async function startMcpSession(
     staleReason: null,
     lastUsed: Date.now(),
     builtinApprovalMode: builtinApprovalMode(req),
+    turnId: builtinTurnId(req),
   };
   const server = makeServer(baseUrl, session);
   session.server = server;

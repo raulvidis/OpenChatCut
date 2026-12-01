@@ -1,7 +1,7 @@
 import assert from 'node:assert';
 import type { ModelMessage } from 'ai';
 import { createRunWithCapability, flushRunPersistence, MAX_SERVER_EVENT_BYTES } from './store';
-import { executeServerMuseTurn, museMessageSeparator, type ServerMuseTurnDeps } from './muse-turn';
+import { executeServerMuseTurn, museMessageSeparator, turnActivity, turnTimeoutReason, type ServerMuseTurnDeps } from './muse-turn';
 import { ToolActivation } from '../../src/agent/tool-activation';
 import { TOOL_SCHEMAS } from '../../src/agent/tools';
 import type { AgentToolSchema } from '../../src/agent/tool-schema';
@@ -418,4 +418,24 @@ console.log('server agent muse turn verification passed');
   assert.equal(requests[2].sessionId, undefined, 'a failed turn forgets the session id');
 }
 
-console.log('muse-turn.verify: session resume, fallback and invalidation passed');
+// Timeout: idle-based, paused while an editor tool runs, with a 2h backstop.
+{
+  const minute = 60_000;
+  let clock = 0;
+  const activity = turnActivity(() => {}, () => clock);
+  assert.equal(turnTimeoutReason(activity, 0, 9 * minute), null, 'under 10 idle minutes keeps going');
+  assert.match(turnTimeoutReason(activity, 0, 10 * minute) ?? '', /without activity/,
+    '10 idle minutes with no tool running stops the turn');
+  clock = 30 * minute;
+  activity.emit({ type: 'tool-start', callId: 'transcribe', name: 'transcribe', args: null });
+  assert.equal(turnTimeoutReason(activity, 0, 75 * minute), null,
+    'a long-running editor tool (e.g. transcribing 26 minutes of footage) does not trip the idle timeout');
+  assert.match(turnTimeoutReason(activity, 0, 120 * minute) ?? '', /limit/, 'the 2-hour backstop still applies');
+  clock = 80 * minute;
+  activity.emit({ type: 'tool-end', callId: 'transcribe', name: 'transcribe', args: null, result: null, success: true });
+  assert.equal(turnTimeoutReason(activity, 0, 85 * minute), null, 'activity resets the idle clock');
+  assert.match(turnTimeoutReason(activity, 0, 90 * minute) ?? '', /without activity/,
+    'idle time counts again once the tool finished');
+}
+
+console.log('muse-turn.verify: session resume, fallback, invalidation and idle timeout passed');

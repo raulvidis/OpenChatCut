@@ -26,7 +26,12 @@ import {
   rememberMuseSession,
 } from '../muse/resume-store.ts';
 
-const CLAUDE_CODE_TURN_TIMEOUT_MS = 600_000;
+// A vlog edit can run for a long time (transcribing tens of minutes of footage,
+// many timeline edits), so a fixed total cap killed healthy turns. Instead the
+// turn stops only after MUSE_TURN_IDLE_TIMEOUT_MS with no activity while no
+// editor tool is running, or at the MUSE_TURN_MAX_MS backstop.
+const MUSE_TURN_IDLE_TIMEOUT_MS = 600_000;
+const MUSE_TURN_MAX_MS = 2 * 60 * 60_000;
 
 export interface ServerMuseTurnInput {
   readonly run: ServerRun;
@@ -289,6 +294,7 @@ export async function executeServerMuseTurn(
     const forwardAbort = () => controller.abort();
     input.signal.addEventListener('abort', forwardAbort, { once: true });
     try {
+      const activity = turnActivity(emit);
       await withTimeout(runTurn(
         {
           requestId,
@@ -301,9 +307,9 @@ export async function executeServerMuseTurn(
           ...(input.approvalMode ? { approvalMode: input.approvalMode } : {}),
           ...(sessionId ? { sessionId } : {}),
         },
-        emit,
+        activity.emit,
         controller.signal,
-      ), CLAUDE_CODE_TURN_TIMEOUT_MS, () => controller.abort());
+      ), activity, () => controller.abort());
     } catch (error) {
       turnError = error;
     } finally {
@@ -350,17 +356,56 @@ export async function executeServerMuseTurn(
   };
 }
 
-function withTimeout(promise: Promise<void>, timeoutMs: number, onTimeout: () => void): Promise<void> {
+interface TurnActivity {
+  readonly emit: (event: MuseTurnStreamEvent) => void;
+  /** Timestamp of the last streamed event. */
+  lastEventAt(): number;
+  /** Editor tool calls that started and have not finished yet. */
+  runningTools(): number;
+}
+
+/** Wraps emit so the timeout can see activity and in-flight tool calls. */
+export function turnActivity(emit: (event: MuseTurnStreamEvent) => void, now: () => number = Date.now): TurnActivity {
+  let last = now();
+  const running = new Set<string>();
+  return {
+    emit: (event) => {
+      last = now();
+      if (event.type === 'tool-start') running.add(event.callId);
+      else if (event.type === 'tool-end') running.delete(event.callId);
+      emit(event);
+    },
+    lastEventAt: () => last,
+    runningTools: () => running.size,
+  };
+}
+
+/** Why a turn should stop now, or null to keep going. Exported for tests. */
+export function turnTimeoutReason(activity: TurnActivity, startedAt: number, now: number): string | null {
+  if (now - startedAt >= MUSE_TURN_MAX_MS) {
+    return `Muse Code turn stopped after the ${Math.round(MUSE_TURN_MAX_MS / 60_000)}-minute limit.`;
+  }
+  if (activity.runningTools() === 0 && now - activity.lastEventAt() >= MUSE_TURN_IDLE_TIMEOUT_MS) {
+    return `Muse Code turn timed out after ${Math.round(MUSE_TURN_IDLE_TIMEOUT_MS / 60_000)} minutes without activity.`;
+  }
+  return null;
+}
+
+function withTimeout(promise: Promise<void>, activity: TurnActivity, onTimeout: () => void): Promise<void> {
+  const startedAt = Date.now();
   return new Promise<void>((resolve, reject) => {
-    const timer = setTimeout(() => {
+    const timer = setInterval(() => {
+      const reason = turnTimeoutReason(activity, startedAt, Date.now());
+      if (!reason) return;
+      clearInterval(timer);
       // Stop the work, do not just stop waiting for it: a timed-out turn must
       // not leave the CLI holding a live MCP token and editing the project.
       onTimeout();
-      reject(new Error(`Muse Code turn timed out after ${Math.round(timeoutMs / 1000)}s.`));
-    }, timeoutMs);
+      reject(new Error(reason));
+    }, 15_000);
     promise.then(
-      () => { clearTimeout(timer); resolve(); },
-      (error) => { clearTimeout(timer); reject(error); },
+      () => { clearInterval(timer); resolve(); },
+      (error) => { clearInterval(timer); reject(error); },
     );
   });
 }

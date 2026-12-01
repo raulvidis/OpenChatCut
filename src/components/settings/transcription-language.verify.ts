@@ -10,7 +10,7 @@ function transcriptionLanguageOptions(pageFields: readonly { name: string; optio
 
 for (const page of TRANSCRIPTION_SETTINGS_GROUP.vendors) {
   const options = transcriptionLanguageOptions(page.fields);
-  for (const language of ['it', 'ru', 'pt']) {
+  for (const language of ['it', 'ru', 'pt', 'ro']) {
     assert.ok(
       options.some((option) => option.value === language),
       `${page.key} must offer ${language} transcription`,
@@ -18,6 +18,10 @@ for (const page of TRANSCRIPTION_SETTINGS_GROUP.vendors) {
   }
 }
 
+assert.ok(
+  transcriptionLanguageOptions(localAsrPage.fields).some((option) => option.value === 'ro'),
+  'local ASR settings must offer Romanian transcription',
+);
 assert.ok(
   transcriptionLanguageOptions(localAsrPage.fields).some((option) => option.value === 'it'),
   'local ASR settings must offer Italian transcription',
@@ -37,4 +41,4 @@ for (const model of ASR_MODELS) {
   assert.match(model.language, /Portuguese|Português/i, `${model.id} should be advertised as Portuguese-capable`);
 }
 
-console.log('transcription-language.verify: Italian, Russian and Portuguese transcription are exposed for local and AI providers');
+console.log('transcription-language.verify: Italian, Russian, Portuguese and Romanian transcription are exposed for local and AI providers');
