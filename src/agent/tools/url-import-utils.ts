@@ -1,7 +1,7 @@
 import { safeSourceFilename } from '../../media/sourceFilename';
 import type { MediaAsset } from '../../editor/types';
 
-// Pure URL/media detection assistance for the stock/download tool (unpacked from stock-tools.ts, subject to the 500-line file limit).
+// Pure URL/media detection assistance for the URL import/download tool (subject to the 500-line file limit).
 // No side effects: URL sniffing, naming, duration profiling, browser-side metadata detection.
 
 export type PoolKind = MediaAsset['kind'];

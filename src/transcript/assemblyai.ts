@@ -177,7 +177,7 @@ async function poll(
     }
     if (d.status === 'error') throw new Error(d.error ?? 'transcription error');
     const waited = Math.max(0, Math.round((ASSEMBLYAI_POLL_DEADLINE_MS - (deadline - Date.now())) / 1000));
-    onWait?.(`Cloud transcription in progress (${String(d.status)}, waited ${waited}s）`);
+    onWait?.(`Cloud transcription in progress (${String(d.status)}, waited ${waited}s)`);
     await new Promise((res) => setTimeout(res, 2500));
   }
 }
@@ -235,7 +235,7 @@ export async function extractAudioForAsr(src: string, required = false): Promise
       const detail = await res.text().catch(() => '');
       throw new TranscriptionError(
         'service-unavailable',
-        `Audio extraction failed (HTTP ${res.status}${detail ? `：${detail.slice(0, 300)}` : ''}）`,
+        `Audio extraction failed (HTTP ${res.status}${detail ? `: ${detail.slice(0, 300)}` : ''})`,
       );
     }
     const data = (await res.json()) as { path?: string; ok?: boolean };

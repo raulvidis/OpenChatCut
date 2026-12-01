@@ -6,10 +6,6 @@ import type {
 import type { AgentPathImportRequest, AgentPathImportResult } from '../shared/directory-import';
 import type { EditorBootstrapInfo } from '../shared/editor-auth-transport';
 import type {
-  DesktopUpdateCheckSource,
-  DesktopUpdateState,
-} from '../shared/desktop-update';
-import type {
   DesktopAsrPreloadRequest,
   DesktopAsrRequest,
   DesktopAsrResponse,
@@ -37,13 +33,6 @@ interface DesktopExportFileGrant extends DesktopExportDirectoryGrant {
   readonly filename: string;
 }
 
-interface DesktopUpdateApi {
-  getState(): Promise<DesktopUpdateState>;
-  check(source: DesktopUpdateCheckSource): Promise<DesktopUpdateState>;
-  download(): Promise<DesktopUpdateState>;
-  install(): Promise<DesktopUpdateState>;
-  subscribe(listener: (state: DesktopUpdateState) => void): () => void;
-}
 interface DesktopInferenceApi {
   getCapabilities(): Promise<DesktopInferenceCapabilities>;
   setEnabled(enabled: boolean): Promise<void>;
@@ -89,7 +78,6 @@ declare global {
       revealExport(destinationId: string, filename: string): Promise<void>;
       projectStore(request: ProjectStoreRequest): Promise<ProjectStoreResponse>;
       editorCredentials(): Promise<EditorBootstrapInfo>;
-      updates: DesktopUpdateApi;
       inference: DesktopInferenceApi;
     };
   }

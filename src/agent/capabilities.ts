@@ -33,7 +33,7 @@ export function currentCaps(): Record<CapabilityKey, boolean> {
 }
 
 // Per-KEY live status (GET /api/keys → keys, booleans only) — refines the manifest to
-// VENDOR granularity: with it the agent knows e.g. "video is on via model=kling", instead
+// VENDOR granularity: with it the agent knows e.g. which provider a capability runs on, instead
 // of guessing an enum value, calling an unconfigured provider, and burning a round on the
 // "not configured" error. Absent (startup define only) → capability-level manifest.
 let liveKeys: Record<string, { configured: boolean }> | null = null;

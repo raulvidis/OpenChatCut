@@ -44,7 +44,7 @@ async function probeShaders(pack: PluginPack): Promise<string[]> {
         if (item.type === 'transition') runtime.render(item.frag, src, src, 0.5, {});
         else for (const frag of item.passes ?? [item.frag]) runtime.renderFxChain([{ frag, uniforms: {} }], src);
       } catch (e) {
-        errors.push(`「${item.name}" shader compilation failed: ${e instanceof Error ? e.message : String(e)}`);
+        errors.push(`${item.name}" shader compilation failed: ${e instanceof Error ? e.message : String(e)}`);
       }
     }
   } finally {
@@ -62,7 +62,7 @@ async function probeTemplates(pack: PluginPack): Promise<string[]> {
     try {
       await prepareTemplate(item.code);
     } catch (e) {
-      errors.push(`「${item.name}" template compilation failed: ${e instanceof Error ? e.message : String(e)}`);
+      errors.push(`${item.name}" template compilation failed: ${e instanceof Error ? e.message : String(e)}`);
     }
   }
   return errors;
@@ -82,12 +82,12 @@ async function uploadCubes(pack: PluginPack): Promise<{ cubeUrls: Record<string,
       });
       const body = (await res.json().catch(() => null)) as { path?: string; error?: string } | null;
       if (!res.ok || !body?.path) {
-        errors.push(`「${item.name}" .cube upload failed: ${body?.error ?? `HTTP ${res.status}`}`);
+        errors.push(`${item.name}" .cube upload failed: ${body?.error ?? `HTTP ${res.status}`}`);
         continue;
       }
       cubeUrls[item.id] = body.path;
     } catch (e) {
-      errors.push(`「${item.name}" .cube upload failed: ${e instanceof Error ? e.message : String(e)}`);
+      errors.push(`${item.name}" .cube upload failed: ${e instanceof Error ? e.message : String(e)}`);
     }
   }
   return { cubeUrls, errors };

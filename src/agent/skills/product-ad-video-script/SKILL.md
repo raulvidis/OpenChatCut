@@ -21,7 +21,7 @@ Use this workflow to plan the ad first, then execute only the assets and edits t
 2. Extract or infer the customer problem, desired outcome, objections, and strongest differentiator.
 3. Pick or propose 2-4 ad angles using [references/ad-script-framework.md](references/ad-script-framework.md).
 4. For the chosen angle, write a concise video structure: hook, problem, demo or proof, benefit, objection handling, CTA.
-5. Map each beat to required visuals using product/page assets or user-provided media. Generate new visuals only when the script needs them.
+5. Map each beat to required visuals using product/page assets or user-provided media. If a beat needs visuals the user has not provided, flag it and ask them to supply the media.
 6. Create the timeline or present the script first depending on the user's intent.
 7. QA claims, readability, pacing, CTA clarity, brand fit, and whether the first seconds explain why the viewer should care.
 

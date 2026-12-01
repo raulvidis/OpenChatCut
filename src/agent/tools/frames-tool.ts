@@ -313,7 +313,7 @@ async function extractAssetContactSheet(
       frames: sourceTimesMs.length ? sourceTimesMs.map((ms) => Math.round((ms / 1000) * fps)) : [0],
       layout: (data.sampleCount ?? 1) > 1 ? 'contact_sheet' : 'individual',
       note: [
-        `Source asset "${asset.name}」contact sheet`,
+        `Source asset "${asset.name}" contact sheet`,
         data.sampleCount ? `${data.sampleCount} samples` : '',
         labelLine,
         ' (not composited into the timeline; each cell ≈ midpoint of its source time range)',
@@ -378,7 +378,7 @@ async function viewTimelineFrames(args: Args, ctx: AgentContext): Promise<unknow
     return { error: 'timeline is empty — nothing to render' };
   }
   const frames = pickFrames(args, total, state.fps, DEFAULT_TIMELINE_SCAN);
-  const note = `Timeline "${state.name}」${frames.length} frames (absolute timeline coords f${frames.join(', f')}, total ${total} @${state.fps}fps) — composited draft frames of the target timeline (including uncommitted edits)`;
+  const note = `Timeline "${state.name}" ${frames.length} frames (absolute timeline coords f${frames.join(', f')}, total ${total} @${state.fps}fps) — composited draft frames of the target timeline (including uncommitted edits)`;
   const rendered = await renderStills(state, frames, note, project, state.id);
   return 'error' in rendered
     ? rendered
@@ -442,7 +442,7 @@ async function viewAssetFrames(args: Args, ctx: AgentContext): Promise<unknown> 
           __images: [{ frame: 0, base64: sheet.base64 }],
           frames: sheet.sourceTimesMs.map((ms) => Math.round((ms / 1000) * fps)),
           layout: sheet.sampleCount > 1 ? 'contact_sheet' : 'individual',
-          note: `Source asset "${asset.name}」blob contact sheet · ${sheet.sampleCount} samples · cells L→R T→B: ${labelLine} · ${windowNote}`,
+          note: `Source asset "${asset.name}" blob contact sheet · ${sheet.sampleCount} samples · cells L→R T→B: ${labelLine} · ${windowNote}`,
           renderedBy: 'browser-blob',
           sampleCount: sheet.sampleCount,
           sourceTimesMs: sheet.sourceTimesMs,
@@ -476,7 +476,7 @@ async function viewAssetFrames(args: Args, ctx: AgentContext): Promise<unknown> 
     asset.kind === 'video' || asset.kind === 'gif' ? DEFAULT_ASSET_SCAN : 1,
   );
   const state = assetPreviewState(base, asset, track);
-  const note = `Source asset "${asset.name}」${frames.length} frames (source coords f${frames.join(', f')}, total ${total}) — standalone preview, not composited into the timeline · ${windowNote}`;
+  const note = `Source asset "${asset.name}" ${frames.length} frames (source coords f${frames.join(', f')}, total ${total}) — standalone preview, not composited into the timeline · ${windowNote}`;
   const rendered = await renderStills(state, frames, note);
   return 'error' in rendered ? rendered : { ...rendered, ...metadata };
 }

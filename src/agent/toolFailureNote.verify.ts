@@ -11,7 +11,7 @@ const note = toolFailureNoteText([
   { name: 'edit_item', reason: 'x'.repeat(400) },
 ]);
 assert.match(note, /^In this run 2 tool call\(s\) failed and the model answered with that in mind: probe_media: no unique asset/);
-assert.match(note, /；edit_item: x{159}…$/, 'long reasons are clipped');
+assert.match(note, /; edit_item: x{159}…$/, 'long reasons are clipped');
 assert.doesNotMatch(note, /couldn't complete|No success was recorded/, 'the old failure template is gone for good');
 
 console.log('toolFailureNote.verify: parse and note text ok');

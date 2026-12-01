@@ -6,12 +6,10 @@ The app opens on a project dashboard. If there are no projects, a sample project
 
 - **New project** — Create an empty project and open the editor.
 - **Scenario chips/cards** — In a new or empty AI conversation, users can pick workflow starters (inserts a starter prompt into the composer):
-  - **Seedance / AI video** — Generate AI video clips from a text description (needs a configured video provider key).
-  - **App Promo** — Create a polished promotional video for an app or website.
-  - **URL to Ad Video** — Paste a product link to generate a short ad-style video (needs web + video providers as configured).
-  - **Motion Graphics** — Generate animated visual elements from text or image references.
-  - **Talking Head Editing** — Upload talking head footage; the agent picks the best takes, cuts filler words, tightens pacing, and adds motion graphics.
-  - **Explainer Video** — Provide a topic (and optionally your own media); the agent creates a complete explainer video with AI narration, visuals, and background music.
+  - **Travel vlog rough cut** — Pick the best moments from travel footage and cut them to music.
+  - **Clean talking-head edit** — Remove pauses and filler, then sync captions.
+  - **Motion package** — Titles, info cards, and transitions for the current content.
+  - **Long-form highlights** — Find highlights in a long video and reshape them as shorts.
 
 ## Editor Layout
 
@@ -49,7 +47,7 @@ The video preview canvas. Shows a live preview of the timeline at the current pl
 
 Tabs that share one panel group (separate from the AI panel):
 
-- **My Assets** — The user's media pool. Shows uploaded, recorded, imported, and generated media. Users can drag assets from here onto the timeline. The **Upload** button opens local file / folder import.
+- **My Assets** — The user's media pool. Shows uploaded, recorded, and imported media. Users can drag assets from here onto the timeline. The **Upload** button opens local file / folder import.
   - **Bins:** Users can create bins/folders to organize assets.
 - **Library** — Built-in presets/effects/assets that can be browsed separately from the user's own assets.
 - **Templates** — Template browser when enabled.
@@ -67,7 +65,6 @@ From left to right:
 - **Project name** — Double-click (or edit control) to rename.
 - **Undo / Redo** — Undo or redo editing actions.
 - **Design style** — Brand colors/fonts for MG and captions.
-- **Skin** — UI theme picker.
 - **Versions** — Save and restore project snapshots.
 - **Export history** — Recent exports.
 - **Layout** — Toggle panel layout.

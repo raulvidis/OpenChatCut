@@ -280,7 +280,7 @@ export function lutDefOf(pack: PluginPack, item: PluginLutItem, cubeUrl: string,
 }
 
 export function lutShaderDefOf(pack: PluginPack, item: PluginLutItem): SerializableFxDef {
-  if (!item.frag) throw new Error(`LUT「${item.name}" is missing frag`);
+  if (!item.frag) throw new Error(`LUT "${item.name}" is missing frag`);
   return {
     id: pluginAssetId(pack.id, item.id),
     name: item.name,

@@ -123,7 +123,7 @@ function stripComments(code: string): string {
 export function validateTemplate(code: string): void {
   const scan = stripComments(code);
   for (const [re, reason] of FORBIDDEN) {
-    if (re.test(scan)) throw new Error(`sandbox rejected: detected "${reason}」`);
+    if (re.test(scan)) throw new Error(`sandbox rejected: detected "${reason}"`);
   }
 }
 

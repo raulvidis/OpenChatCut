@@ -343,7 +343,7 @@ export async function writeUrlToDestination(
       code: 'export_source_read_failed',
       retryable: response.status >= 500,
       targetPath,
-      message: `Failed to read exported file (HTTP ${response.status}）`,
+      message: `Failed to read exported file (HTTP ${response.status})`,
     }));
   }
   try {

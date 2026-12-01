@@ -57,7 +57,7 @@ export function classifyStatus(status: number, bodyText: string): ProbeResult {
 /** Distinguish transport failures from rejected credentials. */
 export function networkMessage(error: unknown): string {
   const raw = error instanceof Error
-    ? `${error.name}: ${error.message}${error.cause instanceof Error ? `（${error.cause.message}）` : ''}`
+    ? `${error.name}: ${error.message}${error.cause instanceof Error ? `(${error.cause.message})` : ''}`
     : String(error);
   if (/timeout|abort/i.test(raw)) {
     return 'Connection timed out · service unreachable or network restricted (may need a proxy); this does not mean the Key is wrong';

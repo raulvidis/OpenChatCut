@@ -89,12 +89,12 @@ const answer = formatWidgetAnswer(fields, {
 });
 assert.strictEqual(
   answer,
-  ['- 视频时长大概多少？：约3分钟', '- 视频画幅比例：横屏 16:9', '- 想重点涵盖哪些内容？（多选）：生平经历、代表诗作赏析', '- 选择一个配音音色：：儒雅逸辰'].join('\n'),
+  ['- 视频时长大概多少？: 约3分钟', '- 视频画幅比例: 横屏 16:9', '- 想重点涵盖哪些内容？（多选）: 生平经历, 代表诗作赏析', '- 选择一个配音音色：: 儒雅逸辰'].join('\n'),
 );
 
 // Unanswered fields should be skipped; allow_other free text should be displayed verbatim
 const partial = formatWidgetAnswer(fields, { duration: '自定义两分钟' });
-assert.strictEqual(partial, '- 视频时长大概多少？：自定义两分钟');
+assert.strictEqual(partial, '- 视频时长大概多少？: 自定义两分钟');
 
 // ---- Plain text without a widget: returned whole, unchanged ----
 const plain = parseWidgets('这是一句普通回复，没有表单。');

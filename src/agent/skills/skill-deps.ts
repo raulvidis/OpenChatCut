@@ -30,7 +30,7 @@ const RULES: Rule[] = [
     service: 'image generation (still keyframes)',
     keywords: [
       'dall-e', 'dalle', 'midjourney', 'stable diffusion', 'sdxl', 'flux',
-      'image generation', 'imagegen', 'text-to-image', '文生图', 'Image', 'Image generation', 'Image generation',
+      'image generation', 'imagegen', 'text-to-image', '文生图', '生图', 'Image', 'Image generation', 'Image generation',
       'keyframe', 'keyframes', '关键帧画面',
     ],
   },
@@ -48,14 +48,14 @@ const RULES: Rule[] = [
     keywords: [
       'elevenlabs', 'doubao tts', 'minimax tts', 'inworld tts', 'fish audio tts',
       'speechify tts', 'openai tts', 'gemini tts', 'mistral tts', 'cartesia tts',
-      'text-to-speech', 'tts ', 'Voiceover', 'Voice', 'voiceover', 'voice clone',
+      'text-to-speech', 'tts ', 'Voiceover', 'Voice', 'voiceover', 'voice clone', '配音',
       '语音克隆', 'indextts', 'narration voice',
     ],
   },
   {
     kind: 'unavailable',
     service: 'music generation',
-    keywords: ['suno', 'music generation', '作曲', 'Music', 'bgm generation'],
+    keywords: ['suno', 'music generation', '作曲', 'Music', 'bgm generation', '音乐生成'],
   },
   {
     kind: 'unavailable',
@@ -100,7 +100,7 @@ export function detectSkillDependencies(text: string): SkillDependency[] {
     let hits = 0;
     let keyword = '';
     for (const candidate of rule.keywords) {
-      const count = lower.split(candidate).length - 1;
+      const count = lower.split(candidate.toLowerCase()).length - 1;
       if (count > 0) {
         hits += count;
         if (!keyword) keyword = candidate;

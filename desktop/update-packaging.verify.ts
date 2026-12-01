@@ -23,12 +23,7 @@ async function configFor(target: string): Promise<BuilderConfig> {
 }
 
 const arm64 = await configFor('darwin-arm64');
-assert.deepEqual(arm64.publish, [{
-  provider: 'github',
-  owner: '0xsline',
-  repo: 'OpenChatCut',
-  channel: 'latest-arm64',
-}]);
+assert.equal(arm64.publish, undefined, 'this fork has no update channel: packaging must not publish to any repo');
 assert.deepEqual(
   arm64.mac?.target,
   [{ target: 'dmg', arch: ['arm64'] }, { target: 'zip', arch: ['arm64'] }],
@@ -199,4 +194,4 @@ assert.ok(
   'the verified draft must be published only in the final release step',
 );
 
-console.log('update-packaging.verify: per-architecture channels and release metadata contract OK');
+console.log('update-packaging.verify: packaging contract OK (no publish/update channel)');

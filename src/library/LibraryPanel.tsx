@@ -104,7 +104,7 @@ interface LibraryPanelProps {
   creativeMode: string | null;
   onCreativeModeChange: (id: string | null) => void;
   onAddSolid?: () => void;
-  /** ⋮ menu「Generated with AI」: seed the chat with this template as a reference */
+  /** Overflow menu 'Generated with AI': seed the chat with this template as a reference */
   onUseTemplateAI: (tpl: Tpl) => void;
   /** currently-selected clip — resource-library tabs apply to it */
   selectedItem: TimelineItem | null;
@@ -178,7 +178,7 @@ export function LibraryPanel({ semanticScopeId, templates, onAddTemplate, onAddA
       setMainTab('Captions');
     } catch (error) {
       const detail = error instanceof Error ? error.message : String(error);
-      window.alert(`${t('SRT import failed')}：${t(detail)}`);
+      window.alert(`${t('SRT import failed')}: ${t(detail)}`);
     }
   };
 

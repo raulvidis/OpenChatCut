@@ -179,12 +179,12 @@ const PACK_SETTINGS_PAGES = new Map<string, { readonly zh: string; readonly en: 
 export function modelPackInstallGuidance(packs: readonly { id: string }[]): string {
   const names = packs.map((pack) => {
     const def = MODEL_PACKS.find((entry) => entry.id === pack.id);
-    return def ? `${def.label}（${def.id}）` : pack.id;
-  }).join('、');
+    return def ? `${def.label} (${def.id})` : pack.id;
+  }).join(', ');
   const pages = packs.flatMap((pack) => PACK_SETTINGS_PAGES.get(pack.id) ?? []);
   const page = (language: 'zh' | 'en'): string => {
     const titles = [...new Set(pages.map((entry) => entry[language]))];
     return titles.length > 0 ? ` → ${titles.join(' / ')}` : '';
   };
-  return `Go to Settings → Local Models${page('zh')} to download: ${names}（Settings → Local models${page('en')}: ${packs.map((pack) => pack.id).join(', ')}）`;
+  return `Go to Settings → Local Models${page('zh')} to download: ${names} (Settings → Local models${page('en')}: ${packs.map((pack) => pack.id).join(', ')})`;
 }

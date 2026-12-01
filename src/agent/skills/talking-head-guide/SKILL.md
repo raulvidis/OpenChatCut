@@ -272,7 +272,7 @@ Hook / short version work aims to make the opening more compelling or compress l
 Rules:
 
 - Prefer pulling the hook from the original footage: a strong claim, result, conflict, question, counterintuitive statement, or emotionally strong moment.
-- If a new hook or new narration must be generated, confirm the direction with the user first.
+- If a new hook or new narration is needed, ask the user to record and provide it (this app has no voice generation); confirm the direction with the user first.
 - For short versions, do not cut only by duration. First identify the main line to preserve: problem, core point, key reasons, and conclusion.
 - Short versions can remove examples, repetition, and setup, but must keep the logic needed for the point to hold.
 - If the user gives a target duration, try to match it. If duration and semantic completeness conflict, explain the tradeoff.
@@ -600,8 +600,8 @@ Set the mood and smooth over micro-gaps in speech.
 Fit BGM to the final video extent after A-roll timing is finalized. The target duration runs from the BGM start to the real content end (video / visual / speech items), excluding the BGM itself so music never extends the render.
 
 - Unless the user specifies a different BGM start, start BGM at frame 0.
-- If generated BGM is longer than the target, place one `audio` item at the BGM start, set its duration to the target duration, and add a fade out. Do not let the full music asset run past the last visual item.
-- If generated BGM is shorter than the target, do not stretch one audio item past the asset length; it will end in silence. Instead, tile multiple `audio` items until the target is covered.
+- If the BGM asset is longer than the target, place one `audio` item at the BGM start, set its duration to the target duration, and add a fade out. Do not let the full music asset run past the last visual item.
+- If the BGM asset is shorter than the target, do not stretch one audio item past the asset length; it will end in silence. Instead, tile multiple `audio` items until the target is covered.
 - Before placing tiled BGM, calculate how many segments are needed to cover the full target duration, accounting for the planned 1-2 second overlaps. Place all segments in one pass so the whole timeline is covered, then trim the final segment to the target end.
 - For tiled BGM, use alternating audio tracks (for example A2/A3) so adjacent repeats can overlap by 1-2 seconds. Fade out the earlier segment and fade in the next segment over the overlap.
 

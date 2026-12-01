@@ -185,6 +185,6 @@ export async function execPlaceGraphicsTool(name: string, args: Args, ctx: Agent
     ...(skipped.length ? { skipped } : {}),
     note: placed.length
       ? `Moved ${placed.length} graphic(s) into the safe area (avoiding faces/subjects).`
-      : 'No graphics were moved; ' + (skipped.length ? `Skipped: ${skipped.join('；')}` : 'Safe areas are all available.'),
+      : 'No graphics were moved; ' + (skipped.length ? `Skipped: ${skipped.join('; ')}` : 'Safe areas are all available.'),
   };
 }

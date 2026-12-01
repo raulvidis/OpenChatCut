@@ -15,7 +15,7 @@ type Args = Record<string, unknown>;
 function resolveDims(a: { ratio?: unknown; width?: unknown; height?: unknown }): { width: number; height: number } | null | { error: string } {
   if (typeof a.ratio === 'string' && a.ratio) {
     const preset = ASPECT_PRESETS.find((p) => p.label === a.ratio);
-    return preset ? { width: preset.width, height: preset.height } : { error: `unknown ratio ${a.ratio} (optional ${ASPECT_PRESETS.map((p) => p.label).join('/')}）` };
+    return preset ? { width: preset.width, height: preset.height } : { error: `unknown ratio ${a.ratio} (optional ${ASPECT_PRESETS.map((p) => p.label).join('/')})` };
   }
   if (typeof a.width === 'number' && typeof a.height === 'number' && a.width > 0 && a.height > 0) {
     return { width: Math.round(a.width), height: Math.round(a.height) };

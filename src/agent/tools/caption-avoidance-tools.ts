@@ -188,14 +188,14 @@ export async function applyCaptionAvoidance(
       }
       adjusted += 1;
       const label = representative.target.placementSources
-        .map((source) => source.kind === 'layout' ? 'All captions' : source.kind === 'slot' ? `Caption slot "${source.slotId}」` : `Caption bar "${source.sourceId}」`)
-        .join('、');
+        .map((source) => source.kind === 'layout' ? 'All captions' : source.kind === 'slot' ? `Caption slot "${source.slotId}"` : `Caption bar "${source.sourceId}"`)
+        .join(', ');
       details.push(`${label}Avoided faces`);
     }
     if (adjusted) ctx.commands.setCaptions(next, trackId ?? undefined);
     total += adjusted;
     const names = [...new Set(analyzed.map((entry) => entry.target.asset.name))];
-    if (names.length) summary.push({ source: names.join('、'), adjusted, details });
+    if (names.length) summary.push({ source: names.join(', '), adjusted, details });
   }
 
   if (!sourceCount) {

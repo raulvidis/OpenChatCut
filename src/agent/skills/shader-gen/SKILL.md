@@ -7,9 +7,9 @@ user-invocable: true
 
 # Shader Generator
 
-Submit-only: creates a backend generation job, returns `jobId`. Use the `track_progress` tool for job lifecycle after submission.
+Synchronous: `submit_shader` generates, validates, and registers the shader in one call and returns an `effectId` (type=effect) or `transitionId` (type=transition). There is no job and no jobId — do not call `track_progress` for shaders (it only covers transcription, upload, and visual-analysis).
 
-**Always use `generate.ts` for new shaders.** Manual authoring is only for editing existing asset code — never as a fallback when generation fails.
+**Always use `submit_shader` for new shaders.** Manual authoring is only for editing existing asset code — never as a fallback when generation fails.
 
 ## Catalog-first rule — try existing assets before generation
 
@@ -124,11 +124,11 @@ Key points:
 - To swap a LUT on an existing effect: update `propertyOverrides.lut.assetId` to the new LUT asset id.
 - To remove: delete the effect item.
 
-Do not call `generate.ts` for this path. Do not pass a real LUT asset id as `assetId` — the editor checks `assetId === "lut"` to route into the LUT renderer; passing a UUID silently renders nothing.
+Do not call `submit_shader` for this path. Do not pass a real LUT asset id as `assetId` — the editor checks `assetId === "lut"` to route into the LUT renderer; passing a UUID silently renders nothing.
 
 ## Usage
 
-Before calling `submit_shader`, restate the user's intent in one concrete sentence, then proceed immediately. After `track_progress` returns, state what was produced in one line — do NOT ask "keep it or regenerate?".
+Before calling `submit_shader`, restate the user's intent in one concrete sentence, then proceed immediately. The call is synchronous: when it returns, state what was produced in one line — do NOT ask "keep it or regenerate?".
 
 ```ts
 submit_shader({
@@ -157,8 +157,7 @@ submit_shader({
 
 ## Strategy
 
-- Submit, then stop. Tell user the job was created.
-- Use the `track_progress` tool for status/wait after submission.
+- `submit_shader` runs synchronously and returns the new `effectId`/`transitionId` (or an error) in the same call. Report the result directly; there is no job to poll.
 - Generation always produces a library asset — never refuse because the timeline isn't ready.
 - **Apply is separate and optional.** Only apply when user explicitly asks ("add it to the video", "apply", "use it on the first clip"). When ambiguous, default to library-only.
 
@@ -179,7 +178,7 @@ It reinforces that shader `properties` is an array, but the allowed shader prope
 
 ## Output
 
-Returns `{ success, job: { jobId, status }, manage: { status, wait, watch } }`.
+Returns `{ ok: true, effectId, name, properties, next }` for `type: "effect"` (apply with `manage_effects` or `edit_item`), or `{ ok: true, transitionId, assetId, name, properties, next }` for `type: "transition"` (apply with `edit_item`). Failures return `{ error, glsl? }`.
 
 ## Applying to Timeline
 
@@ -203,11 +202,11 @@ edit_item(json: '{"adds":[{"type":"transition","assetId":"<id>","outgoingItemId"
 
 ### Backend Validation
 
-When generating via `generate.ts`, the backend handles validation automatically (transpile, AST security, class structure, retry on failure).
+When generating via `submit_shader`, validation runs synchronously in the call (static GLSL checks plus a browser compile check) before the shader is registered.
 
 ### Manual Code Verification
 
-**NEVER write shader code from scratch.** Always use `generate.ts` for new shaders. This section is ONLY for modifying existing shader code that was already generated.
+**NEVER write shader code from scratch.** Always use `submit_shader` for new shaders. This section is ONLY for modifying existing shader code that was already generated.
 
 When writing shader code manually, read `${CLAUDE_SKILL_DIR}/references/design-principles.md` first. If the change touches editable properties, also read `${CLAUDE_SKILL_DIR}/references/property-changes.md`.
 

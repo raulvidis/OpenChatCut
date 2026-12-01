@@ -147,7 +147,7 @@ export function reviewScenePlan(scenes: readonly SceneLike[]): SceneQualityRepor
       severity: 'medium',
       dimension: 'typography_overreliance',
       scenes: staticScenes,
-      message: `${staticScenes.length}/${scenes.length} scenes are static cards or charts; consider adding live footage, generated video, or scenes with motion.`,
+      message: `${staticScenes.length}/${scenes.length} scenes are static cards or charts; consider adding live footage or scenes with motion.`,
     });
   }
 

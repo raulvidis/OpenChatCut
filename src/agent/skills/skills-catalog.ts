@@ -106,7 +106,7 @@ export const CREATIVE_SKILL_METADATA: CreativeSkillMetadata[] = [
     slug: 'storyboard-shot-breakdown',
     name: 'Storyboard Shot Breakdown',
     nameZh: '拉片分镜图',
-    summary: 'Break down shot language shot by shot and generate storyboard reference images.',
+    summary: 'Break down shot language shot by shot and assemble a storyboard from extracted frames.',
     scenarios: [
       'cinematography',
       'director-logic',
@@ -121,7 +121,7 @@ export const CREATIVE_SKILL_METADATA: CreativeSkillMetadata[] = [
     slug: 'video-thumbnail-generator',
     name: 'Video Thumbnail Generator',
     nameZh: '视频封面生成',
-    summary: 'Generate platform-ready thumbnails from the video content and real frames.',
+    summary: 'Create platform-ready thumbnails from real extracted frames with a title overlay.',
     scenarios: [
       'bilibili-cover',
       'cover-image',

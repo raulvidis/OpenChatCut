@@ -31,7 +31,7 @@ Analyze each shot across five director-decision dimensions:
 6. For high shot counts, tell the user the count and offer output scope choices before spending effort.
 7. Analyze each selected shot using the five dimensions.
 8. Summarize the overall visual rule of the scene in 1-2 concise sentences.
-9. Generate a storyboard reference image or structured analysis artifact if the user wants a visual output.
+9. If the user wants a visual output, assemble a storyboard from the representative frames extracted in step 4 (one real frame per shot, labelled with its shot number and timecode) alongside the structured analysis. This app has no image generation — use only extracted frames, never generated imagery.
 
 ## Internal Reasoning
 

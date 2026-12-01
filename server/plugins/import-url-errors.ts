@@ -52,19 +52,19 @@ const PROXIED_REMEDY = {
   it: 'La richiesta è già passata dal proxy e nemmeno il proxy raggiunge questo host. Controlla le regole del proxy o usa un URL raggiungibile.',
 };
 const CONNECT_TIMEOUT = {
-  zh: (host: string, ms: number, address: string) => `Connecting to ${host} timed out (${ms}ms without establishing a connection, ${address}）。`,
+  zh: (host: string, ms: number, address: string) => `Connecting to ${host} timed out (${ms}ms without establishing a connection, ${address}).`,
   en: (host: string, ms: number, address: string) => `Connecting to ${host} timed out (no connection within ${ms}ms, ${address}). `,
   ru: (host: string, ms: number, address: string) => `Тайм-аут подключения к ${host} (нет соединения за ${ms}мс, ${address}). `,
   it: (host: string, ms: number, address: string) => `Connessione a ${host} scaduta (nessuna connessione entro ${ms}ms, ${address}). `,
 };
 const RESPONSE_TIMEOUT = {
-  zh: (host: string, ms: number, address: string) => `Connecting to ${host} after ${ms}ms with no response (${address}）。`,
+  zh: (host: string, ms: number, address: string) => `Connecting to ${host} after ${ms}ms with no response (${address}).`,
   en: (host: string, ms: number, address: string) => `${host} accepted the connection but sent no response within ${ms}ms (${address}). `,
   ru: (host: string, ms: number, address: string) => `${host} принял соединение, но не ответил за ${ms}мс (${address}). `,
   it: (host: string, ms: number, address: string) => `${host} ha accettato la connessione ma non ha risposto entro ${ms}ms (${address}). `,
 };
 const UNREACHABLE = {
-  zh: (host: string, code: string) => `Cannot connect to ${host}（${code}）。`,
+  zh: (host: string, code: string) => `Cannot connect to ${host} (${code}).`,
   en: (host: string, code: string) => `Could not connect to ${host} (${code}). `,
   ru: (host: string, code: string) => `Не удалось подключиться к ${host} (${code}). `,
   it: (host: string, code: string) => `Impossibile connettersi a ${host} (${code}). `,

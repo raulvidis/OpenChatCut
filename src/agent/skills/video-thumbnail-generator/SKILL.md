@@ -46,20 +46,20 @@ Use this skill to create a high-clarity thumbnail or cover image from the actual
    - Each option should name the composition, not only a channel/style label.
    - Exclude weak options.
    - Wait for user choice when the direction is not obvious.
-7. Generate thumbnail options using selected real frames and the selected style.
+7. Build thumbnail options from the selected real frames: extract the chosen frame from the footage and add a short title/text overlay in the selected style (for example a title card over the still). This app has no image generation — do not generate or invent imagery; work only with real extracted frames and overlays.
 8. Check mobile readability, subject fidelity, product/UI truthfulness, and visual contrast.
 9. Present results and offer targeted adjustments.
 
-## Prompt Shape
+## Build Spec
 
 ```text
 [Platform] thumbnail, [aspect ratio / dimensions], [style name].
 
-COMPOSITION: [subject position, scale, background, graphic balance]
-REAL REFERENCE: [describe selected frame zone by zone]
-TEXT: "[short title]" in [high-contrast style]
+BASE FRAME: [the real extracted frame to use, described zone by zone]
+COMPOSITION: [subject position, scale, graphic balance]
+TEXT OVERLAY: "[short title]" in [high-contrast style]
 STYLE: [one-line style recipe from references]
-CONSTRAINTS: readable at mobile size, no fake UI, no watermark, no play button.
+CONSTRAINTS: readable at mobile size, no fake UI, no watermark, no play button, no generated imagery.
 ```
 
 ## References

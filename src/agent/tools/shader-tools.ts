@@ -52,7 +52,7 @@ export function stripCodeFences(text: string): string {
 export function validateShaderSource(glsl: string): string | null {
   const src = glsl.trim();
   if (!src) return 'The generated shader is empty';
-  if (src.length > MAX_GLSL_LEN) return `Shader too long (${src.length} > ${MAX_GLSL_LEN}）`;
+  if (src.length > MAX_GLSL_LEN) return `Shader too long (${src.length} > ${MAX_GLSL_LEN})`;
   for (const tok of FORBIDDEN) if (src.includes(tok)) return `Forbidden directive: ${tok}`;
   if (!src.includes('u_input')) return 'Shader must sample the input texture u_input';
   if (!/\bmain\b/.test(src)) return 'Shader is missing a main() entry point';
@@ -124,7 +124,7 @@ export function buildCustomFxDef(name: string, frag: string, rawProps?: RawProp[
 export function validateTransitionShaderSource(glsl: string): string | null {
   const src = glsl.trim();
   if (!src) return 'The generated shader is empty';
-  if (src.length > MAX_GLSL_LEN) return `Shader too long (${src.length} > ${MAX_GLSL_LEN}）`;
+  if (src.length > MAX_GLSL_LEN) return `Shader too long (${src.length} > ${MAX_GLSL_LEN})`;
   for (const tok of FORBIDDEN) if (src.includes(tok)) return `Forbidden directive: ${tok}`;
   if (!src.includes('u_outgoing')) return 'Transition shader must sample the outgoing clip u_outgoing';
   if (!src.includes('u_incoming')) return 'Transition shader must sample the incoming clip u_incoming';
@@ -175,7 +175,7 @@ export function compileCheck(frag: string): string | null {
 /** System tip for models: Make clear the exact uniform / varying contracts provided by the runtime, only GLSL.*/
 function shaderSystemPrompt(props: NumberProp[]): string {
   const propLines = props.length
-    ? props.map((p) => `  uniform float u_${p.key}; // ${p.label} (default ${p.default}, range ${p.min}..${p.max}）`).join('\n')
+    ? props.map((p) => `  uniform float u_${p.key}; // ${p.label} (default ${p.default}, range ${p.min}..${p.max})`).join('\n')
     : '  (no extra adjustable uniforms)';
   return `You write ONE WebGL2 GLSL ES 3.00 fragment shader for a per-clip video effect. Output ONLY the GLSL source — no markdown fences, no prose.
 
@@ -203,7 +203,7 @@ Rules (MUST follow exactly):
 /** System prompt for models (transition variant): double input u_outgoing/u_incoming + u_progress contract.*/
 function transitionShaderSystemPrompt(props: NumberProp[]): string {
   const propLines = props.length
-    ? props.map((p) => `  uniform float u_${p.key}; // ${p.label} (default ${p.default}, range ${p.min}..${p.max}）`).join('\n')
+    ? props.map((p) => `  uniform float u_${p.key}; // ${p.label} (default ${p.default}, range ${p.min}..${p.max})`).join('\n')
     : '  (no extra adjustable uniforms)';
   return `You write ONE WebGL2 GLSL ES 3.00 fragment shader for a clip-to-clip video TRANSITION. Output ONLY the GLSL source — no markdown fences, no prose.
 

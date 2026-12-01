@@ -65,7 +65,7 @@ export function registerMcpPrompts(server: Server): void {
       description: PROMPTS.find((prompt) => prompt.name === name)?.description,
       messages: [{
         role: 'user',
-        content: { type: 'text', text: mood ? `${text} (mood: ${mood}）` : text },
+        content: { type: 'text', text: mood ? `${text} (mood: ${mood})` : text },
       }],
     };
   });

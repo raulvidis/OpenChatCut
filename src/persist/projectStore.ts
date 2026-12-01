@@ -412,7 +412,7 @@ export async function duplicateProject(id: string, name?: string): Promise<Proje
   if (!doc) return null;
   // Allow duplicating soft-deleted sources too (copy is active).
   const src = (await readIndex()).find((m) => m.id === id);
-  const copyName = (name?.trim() || `[Copy] ${src?.name ?? 'Projects'}`);
+  const copyName = (name?.trim() || `[Copy] ${src?.name ?? 'Project'}`);
   return createProject(copyName, doc, src?.description ? { description: src.description } : undefined);
 }
 
@@ -491,5 +491,5 @@ const ADJ = ['Shimmer', 'Hush', 'Warm Sun', 'Deep Blue', 'Featherlight', 'Sharp 
 const NOUN = ['Overture', 'Wake', 'Prism', 'Tides', 'Loom', 'Echo', 'Plume', 'Dunes', 'Tundra', 'Dome', 'Watershed', 'Star Map'];
 export function randomProjectName(): string {
   const pick = (a: string[]) => a[Math.floor(Math.random() * a.length)];
-  return `${pick(ADJ)}${pick(NOUN)}`;
+  return `${pick(ADJ)} ${pick(NOUN)}`;
 }

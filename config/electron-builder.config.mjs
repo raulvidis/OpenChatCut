@@ -41,7 +41,6 @@ const nativeInferenceWorkers = [
   'desktop-dist/native-clap-worker.mjs',
   'desktop-dist/native-rhythm-worker.mjs',
 ];
-const updateChannel = 'latest-arm64';
 const hasMacSigningCertificate = Boolean(process.env.CSC_LINK || process.env.CSC_NAME);
 
 export default {
@@ -54,12 +53,7 @@ export default {
   // The app.asar content itself is handled by the `compression` setting; native binaries
   // (onnxruntime-node, ffmpeg-static, @remotion/compositor, sqlite-vec) stay unpacked per asarUnpack.
   compression: 'maximum',
-  publish: [{
-    provider: 'github',
-    owner: '0xsline',
-    repo: 'OpenChatCut',
-    channel: updateChannel,
-  }],
+  // No update channel: this fork does not publish releases or auto-update.
   files: [
     // Two bundles: the entry (desktop/bootstrap.ts) and the application it
     // imports dynamically (desktop/main.ts). Shipping only the entry would make

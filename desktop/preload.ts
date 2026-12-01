@@ -13,12 +13,6 @@ import {
   type EditorBootstrapInfo,
 } from '../shared/editor-auth-transport.ts';
 import {
-  DESKTOP_UPDATE_CHANNELS,
-  isDesktopUpdateState,
-  type DesktopUpdateCheckSource,
-  type DesktopUpdateState,
-} from '../shared/desktop-update.ts';
-import {
   DESKTOP_INFERENCE_CHANNELS,
   isDesktopAsrResponse,
   isDesktopClapResponse,
@@ -63,13 +57,6 @@ export interface DesktopExportFileGrant extends DesktopExportDirectoryGrant {
   readonly filename: string;
 }
 
-export interface DesktopUpdateApi {
-  getState(): Promise<DesktopUpdateState>;
-  check(source: DesktopUpdateCheckSource): Promise<DesktopUpdateState>;
-  download(): Promise<DesktopUpdateState>;
-  install(): Promise<DesktopUpdateState>;
-  subscribe(listener: (state: DesktopUpdateState) => void): () => void;
-}
 export interface DesktopInferenceApi {
   getCapabilities(): Promise<DesktopInferenceCapabilities>;
   setEnabled(enabled: boolean): Promise<void>;
@@ -115,7 +102,6 @@ export interface OpenChatCutDesktopApi {
   revealExport(destinationId: string, filename: string): Promise<void>;
   projectStore(request: ProjectStoreRequest): Promise<ProjectStoreResponse>;
   editorCredentials(): Promise<EditorBootstrapInfo>;
-  updates: DesktopUpdateApi;
   inference: DesktopInferenceApi;
 }
 
@@ -123,15 +109,6 @@ const localMediaPreloadDependencies: LocalMediaPreloadDependencies<File> = {
   getPathForFile: webUtils.getPathForFile.bind(webUtils),
   invoke: ipcRenderer.invoke.bind(ipcRenderer),
 };
-
-async function invokeDesktopUpdate(
-  channel: string,
-  ...args: unknown[]
-): Promise<DesktopUpdateState> {
-  const state: unknown = await ipcRenderer.invoke(channel, ...args);
-  if (!isDesktopUpdateState(state)) throw new Error('invalid desktop update state');
-  return state;
-}
 
 const api: OpenChatCutDesktopApi = {
   getPathForFile: (file) => webUtils.getPathForFile(file) || undefined,
@@ -245,19 +222,6 @@ const api: OpenChatCutDesktopApi = {
       };
       ipcRenderer.on(DESKTOP_INFERENCE_CHANNELS.progress, handleProgress);
       return () => { ipcRenderer.removeListener(DESKTOP_INFERENCE_CHANNELS.progress, handleProgress); };
-    },
-  },
-  updates: {
-    getState: () => invokeDesktopUpdate(DESKTOP_UPDATE_CHANNELS.getState),
-    check: (source) => invokeDesktopUpdate(DESKTOP_UPDATE_CHANNELS.check, source),
-    download: () => invokeDesktopUpdate(DESKTOP_UPDATE_CHANNELS.download),
-    install: () => invokeDesktopUpdate(DESKTOP_UPDATE_CHANNELS.install),
-    subscribe: (listener) => {
-      const handleState = (_event: IpcRendererEvent, state: unknown): void => {
-        if (isDesktopUpdateState(state)) listener(state);
-      };
-      ipcRenderer.on(DESKTOP_UPDATE_CHANNELS.state, handleState);
-      return () => { ipcRenderer.removeListener(DESKTOP_UPDATE_CHANNELS.state, handleState); };
     },
   },
 };

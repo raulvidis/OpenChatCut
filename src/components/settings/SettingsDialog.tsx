@@ -21,10 +21,8 @@ import type { CopilotAgentStatus } from '../../../shared/copilot-agent';
 import type { ClaudeCodeAgentStatus } from '../../../shared/claude-code-agent';
 import { useCopilotSettings } from './useCopilotSettings';
 import { stageFieldValue } from './codexReasoning';
-import {
-  CURRENT_APP_VERSION,
-  formatDisplayVersion,
-} from '../../ui/upstreamUpdate';
+const CURRENT_APP_VERSION = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '0.0.0';
+const formatDisplayVersion = (version: string): string => `V${version.trim().replace(/^v/i, '')}`;
 import {
   SETTINGS_CATEGORIES, buildPatch, categoryGroupStats, findGroup, groupConfigured,
   modelValue, omitKey, savedMessage, vendorConfigured,

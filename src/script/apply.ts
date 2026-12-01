@@ -45,7 +45,7 @@ function consumeRun(words: { text: string }[], wi: number, run: ParsedRun, line:
 interface WordPlan { item: TimelineItem; toDelete: number[]; toRestore: number[]; removeWhole: boolean }
 
 function planSegRows(item: TimelineItem, canonRows: SegRow[], parsedRows: ParsedSegRow[]): WordPlan {
-  if (!hasOperationalTranscript(item)) throw new Error(`「${item.name}" transcript is stale; re-transcribe before applying script edits`);
+  if (!hasOperationalTranscript(item)) throw new Error(`${item.name}" transcript is stale; re-transcribe before applying script edits`);
   const words = item.transcript!;
   const currentDeleted = new Set(item.deletedWordIdx ?? []);
   const bySn = new Map<number, ParsedSegRow>();
@@ -62,7 +62,7 @@ function planSegRows(item: TimelineItem, canonRows: SegRow[], parsedRows: Parsed
   const parsedOrder = parsedRows.map((r) => r.sn);
   const canonOrder = canonRows.map((r) => r.sn).filter((sn) => bySn.has(sn));
   if (parsedOrder.join(',') !== canonOrder.join(',')) {
-    throw new Error(`「${item.name}": paragraph reordering not supported yet (you can move whole media lines, but not reorder [sN] within a clip)`);
+    throw new Error(`${item.name}": paragraph reordering not supported yet (you can move whole media lines, but not reorder [sN] within a clip)`);
   }
 
   const desiredDeleted = new Set<number>();
@@ -159,7 +159,7 @@ export function applyScript(getState: () => TimelineState, commands: Cmds, md: s
         const canonical = silenceBySource.get(region.source) ?? [];
         const edited = region.rows.filter((row): row is ParsedSilenceRow => row.kind === 'silence');
         if (edited.length !== canonical.length) {
-          throw new Error(`「${region.source}": number of silence markers changed - keep the markers and delete with ~~...~~ or compress with →`);
+          throw new Error(`${region.source}": number of silence markers changed - keep the markers and delete with ~~...~~ or compress with →`);
         }
         edited.forEach((row, index) => {
           const canon = canonical[index]!;
