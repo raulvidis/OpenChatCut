@@ -1,6 +1,8 @@
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
 import { createInterface } from 'node:readline';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import type { MuseTurnRequest, MuseTurnStreamEvent } from '../../shared/muse-agent.ts';
 import { museCommand } from './command.ts';
 
@@ -109,11 +111,15 @@ export async function runMuseTurn(
   signal: AbortSignal,
 ): Promise<void> {
   if (signal.aborted) return;
-  const args = ['acp'];
+  // Muse only loads ACP-supplied MCP servers in a trusted workspace. Trust also
+  // loads that workspace's skills/rules, so each turn gets a fresh empty
+  // directory: the editor MCP server is the only thing trust can pick up.
+  const workspace = mkdtempSync(join(tmpdir(), 'openchatcut-muse-'));
+  const args = ['acp', '--trust-workspace'];
   if (request.model) args.push('--model', request.model);
   const command = museCommand(musePath, args);
   const child = spawn(command.executable, command.args, {
-    env: childEnvironment(), cwd: tmpdir(), windowsHide: true,
+    env: childEnvironment(), cwd: workspace, windowsHide: true,
     windowsVerbatimArguments: command.windowsVerbatimArguments, stdio: ['pipe', 'pipe', 'pipe'],
   });
   let stderrTail = '';
@@ -189,12 +195,12 @@ export async function runMuseTurn(
     if (request.sessionId) {
       replaying = true;
       try {
-        await send('session/load', { sessionId: request.sessionId, cwd: tmpdir(), mcpServers });
+        await send('session/load', { sessionId: request.sessionId, cwd: workspace, mcpServers });
         sessionId = request.sessionId;
       } catch { sessionId = ''; } finally { replaying = false; }
     }
     if (!sessionId) {
-      const created = await send('session/new', { cwd: tmpdir(), mcpServers });
+      const created = await send('session/new', { cwd: workspace, mcpServers });
       sessionId = typeof created.sessionId === 'string' ? created.sessionId : '';
     }
     if (!sessionId) throw new MuseProcessError(stderrTail.trim() || 'Muse did not create a session.');
@@ -217,6 +223,7 @@ export async function runMuseTurn(
     child.stdout.destroy(); child.stderr.destroy();
     if (child.exitCode === null && !child.killed) child.kill();
     await readLoop.catch(() => {});
+    rmSync(workspace, { recursive: true, force: true });
     void sawPromptResult;
   }
 }
